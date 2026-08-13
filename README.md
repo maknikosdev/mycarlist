@@ -1,4 +1,4 @@
-# AutoVault 🚗🏍️
+# MyCarList 🚗🏍️
 
 *[Ελληνικά](#-ελληνικά) | [English](#-english)*
 
@@ -8,7 +8,7 @@
 
 **Το όχημά σου. Μία εφαρμογή. Όλα οργανωμένα.**
 
-Έφτιαξα το AutoVault επειδή βαρέθηκα να κρατάω σημειώσεις για το αυτοκίνητο και τη μηχανή μου σε
+Έφτιαξα το MyCarList επειδή βαρέθηκα να κρατάω σημειώσεις για το αυτοκίνητο και τη μηχανή μου σε
 διάφορα σημειωματάρια, φωτογραφίες αποδείξεων που χάνονταν, και να ξεχνάω πότε λήγει το ΚΤΕΟ. Είναι
 μια εφαρμογή Android (χτισμένη με React Native / Expo) για πλήρη διαχείριση έως 2 οχημάτων —
 αυτοκίνητο ή μηχανή — εντελώς **offline**, χωρίς λογαριασμό, χωρίς διαφημίσεις, χωρίς κανέναν να
@@ -36,7 +36,7 @@
 
 ### Ιδιωτικότητα
 
-Το AutoVault είναι **100% offline**. Δεν υπάρχει server, δεν υπάρχει λογαριασμός, δεν στέλνω
+Το MyCarList είναι **100% offline**. Δεν υπάρχει server, δεν υπάρχει λογαριασμός, δεν στέλνω
 τίποτα πουθενά. Όλα τα δεδομένα μένουν στη συσκευή μου. Αν αλλάξω κινητό, φτιάχνω ένα αρχείο
 αντιγράφου ασφαλείας (`.json`) από τις Ρυθμίσεις και το μεταφέρω όπως θέλω (email, Drive κ.λπ.) —
 αυτός είναι ο μόνος τρόπος μεταφοράς δεδομένων, ακριβώς επειδή δεν υπάρχει αυτόματος
@@ -109,7 +109,7 @@ src/
 
 **Your car. One app. Everything organized.**
 
-I built AutoVault because I was tired of keeping notes about my car and motorcycle scattered
+I built MyCarList because I was tired of keeping notes about my car and motorcycle scattered
 across different notebooks, losing photos of receipts, and forgetting when my roadworthiness
 inspection was due. It's an Android app (built with React Native / Expo) for fully managing up
 to 2 vehicles — car or motorcycle — completely **offline**, with no account, no ads, and nobody
@@ -138,7 +138,7 @@ No field is required — I only fill in what matters to me.
 
 ### Privacy
 
-AutoVault is **100% offline**. There's no server, no account, nothing is ever sent anywhere. All
+MyCarList is **100% offline**. There's no server, no account, nothing is ever sent anywhere. All
 data stays on my device. If I switch phones, I create a backup file (`.json`) from Settings and
 transfer it however I like (email, cloud drive, etc.) — that's the only way data moves between
 devices, precisely because there's no automatic sync.

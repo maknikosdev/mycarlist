@@ -54,7 +54,7 @@ export default function HelpScreen({ navigation }) {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader title="Πώς λειτουργεί το AutoVault;" right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
+        <ScreenHeader title="Πώς λειτουργεί το MyCarList;" right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
         {SECTIONS.map((s) => (
           <Card key={s.title}>
             <View style={styles.row}>

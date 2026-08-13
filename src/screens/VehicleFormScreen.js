@@ -45,7 +45,7 @@ export default function VehicleFormScreen({ navigation, route }) {
     } else {
       const res = addVehicle(payload);
       if (!res.ok) {
-        Alert.alert('Όριο οχημάτων', 'Το AutoVault υποστηρίζει έως 2 οχήματα.');
+        Alert.alert('Όριο οχημάτων', 'Το MyCarList υποστηρίζει έως 2 οχήματα.');
         return;
       }
       navigation.goBack();

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AutoVault",
+    "name": "MyCarList",
     "slug": "autovault",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0B0F1A"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.autovault.app",
       "permissions": [
@@ -41,7 +41,7 @@
           "image": "./assets/splash.png",
           "imageWidth": 260,
           "resizeMode": "contain",
-          "backgroundColor": "#0B0F1A"
+          "backgroundColor": "#FFFFFF"
         }
       ],
       [

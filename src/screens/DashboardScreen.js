@@ -95,7 +95,7 @@ export default function DashboardScreen({ navigation }) {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.topRow}>
-          <Text style={[styles.title, { color: colors.text }]}>AutoVault</Text>
+          <Text style={[styles.title, { color: colors.text }]}>MyCarList</Text>
           <IconButton icon="notifications-outline" onPress={() => navigation.navigate('Notifications')} />
         </View>
 

@@ -17,7 +17,7 @@ import BottomTabs from './src/navigation/BottomTabs';
 // εικόνα CustomSplash παρακάτω), όσο φορτώνουν τα δεδομένα της εφαρμογής.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-const SPLASH_BG = '#0B0F1A';
+const SPLASH_BG = '#FFFFFF';
 
 function CustomSplash() {
   return (

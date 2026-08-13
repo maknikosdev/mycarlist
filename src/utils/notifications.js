@@ -18,7 +18,7 @@ export async function ensureNotificationPermission() {
   }
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('reminders', {
-      name: 'Υπενθυμίσεις AutoVault',
+      name: 'Υπενθυμίσεις MyCarList',
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

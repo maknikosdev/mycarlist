@@ -22,7 +22,7 @@ export default function SettingsScreen({ navigation }) {
     setBusy(true);
     try {
       const data = await exportAllData();
-      const path = FileSystem.cacheDirectory + `autovault-backup-${Date.now()}.json`;
+      const path = FileSystem.cacheDirectory + `mycarlist-backup-${Date.now()}.json`;
       await FileSystem.writeAsStringAsync(path, JSON.stringify(data));
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(path, { mimeType: 'application/json' });
@@ -117,19 +117,19 @@ export default function SettingsScreen({ navigation }) {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Ειδοποιήσεις & Βοήθεια</Text>
           <ListItem icon="alarm-outline" title="Οι υπενθυμίσεις μου" subtitle="Πρόσθεσε δικές σου ειδοποιήσεις" onPress={() => navigation.navigate('DashboardTab', { screen: 'Reminders' })} />
           <ListItem icon="notifications-outline" title="Κέντρο ειδοποιήσεων" onPress={() => navigation.navigate('DashboardTab', { screen: 'Notifications' })} />
-          <ListItem icon="help-circle-outline" title="Πώς λειτουργεί το AutoVault;" onPress={() => navigation.navigate('DashboardTab', { screen: 'Help' })} />
+          <ListItem icon="help-circle-outline" title="Πώς λειτουργεί το MyCarList;" onPress={() => navigation.navigate('DashboardTab', { screen: 'Help' })} />
         </Card>
 
         <Card>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Πληροφορίες</Text>
-          <ListItem icon="information-circle-outline" title="Έκδοση εφαρμογής" subtitle="AutoVault 1.0.0" />
+          <ListItem icon="information-circle-outline" title="Έκδοση εφαρμογής" subtitle="MyCarList 1.0.0" />
           <ListItem
             icon="shield-outline"
             title="Πολιτική απορρήτου"
             onPress={() =>
               Alert.alert(
                 'Πολιτική Απορρήτου',
-                'Το AutoVault είναι εντελώς offline. Όλα τα δεδομένα σου αποθηκεύονται μόνο σε αυτή τη συσκευή και δεν αποστέλλονται πουθενά. Η μόνη μεταφορά δεδομένων γίνεται όταν εσύ ο ίδιος φτιάξεις ή επαναφέρεις ένα αρχείο αντιγράφου ασφαλείας.'
+                'Το MyCarList είναι εντελώς offline. Όλα τα δεδομένα σου αποθηκεύονται μόνο σε αυτή τη συσκευή και δεν αποστέλλονται πουθενά. Η μόνη μεταφορά δεδομένων γίνεται όταν εσύ ο ίδιος φτιάξεις ή επαναφέρεις ένα αρχείο αντιγράφου ασφαλείας.'
               )
             }
           />
