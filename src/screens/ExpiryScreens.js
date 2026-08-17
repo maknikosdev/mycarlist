@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useVehicles } from '../context/VehicleContext';
@@ -115,7 +115,7 @@ export function ExpiryFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.formContainer}>
         <ScreenHeader title={existing ? `Επεξεργασία ${title}` : `Νέα καταχώρηση ${title}`} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
         <TextField label="Ημερομηνία έκδοσης" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
         <TextField label="Ημερομηνία λήξης" value={expiry} onChangeText={setExpiry} placeholder="YYYY-MM-DD" />
@@ -138,7 +138,7 @@ export function ExpiryFormScreen({ navigation, route }) {
             <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή καταχώρησης</Text>
           </TouchableOpacity>
         ) : null}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -146,5 +146,6 @@ export function ExpiryFormScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   container: { flex: 1, padding: 20 },
+  formContainer: { padding: 20, paddingBottom: 60 },
   deleteBtn: { alignItems: 'center', marginTop: 18, padding: 10 },
 });

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useVehicles } from '../context/VehicleContext';
@@ -101,7 +101,7 @@ export function InsuranceFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.formContainer}>
         <ScreenHeader title={existing ? 'Επεξεργασία ασφάλειας' : 'Νέο συμβόλαιο ασφάλειας'} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
         <TextField label="Ασφαλιστική εταιρεία" value={company} onChangeText={setCompany} placeholder="π.χ. Interamerican" />
         <TextField label="Αριθμός συμβολαίου" value={contract} onChangeText={setContract} placeholder="π.χ. 123456789" />
@@ -125,7 +125,7 @@ export function InsuranceFormScreen({ navigation, route }) {
             <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή συμβολαίου</Text>
           </TouchableOpacity>
         ) : null}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -133,5 +133,6 @@ export function InsuranceFormScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   container: { flex: 1, padding: 20 },
+  formContainer: { padding: 20, paddingBottom: 60 },
   deleteBtn: { alignItems: 'center', marginTop: 18, padding: 10 },
 });
