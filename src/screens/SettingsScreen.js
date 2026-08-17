@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Switch, Alert } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Switch, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -12,6 +12,7 @@ import { ChipSelector } from '../components/FormField';
 import Card from '../components/Card';
 import { UNIT_SYSTEMS } from '../data/constants';
 import { exportAllData, importAllData, resetAllData } from '../utils/storage';
+import { openExactAlarmSettings } from '../utils/notifications';
 
 export default function SettingsScreen({ navigation }) {
   const { colors, mode, toggleMode } = useTheme();
@@ -117,6 +118,21 @@ export default function SettingsScreen({ navigation }) {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Ειδοποιήσεις & Βοήθεια</Text>
           <ListItem icon="alarm-outline" title="Οι υπενθυμίσεις μου" subtitle="Πρόσθεσε δικές σου ειδοποιήσεις" onPress={() => navigation.navigate('DashboardTab', { screen: 'Reminders' })} />
           <ListItem icon="notifications-outline" title="Κέντρο ειδοποιήσεων" onPress={() => navigation.navigate('DashboardTab', { screen: 'Notifications' })} />
+          {Platform.OS === 'android' ? (
+            <>
+              <ListItem
+                icon="time-outline"
+                title="Ενεργοποίηση ειδοποιήσεων ακριβείας"
+                subtitle="Χρειάζεται μία φορά, αλλιώς οι ειδοποιήσεις μπορεί να καθυστερούν ή να μην έρχονται"
+                onPress={openExactAlarmSettings}
+              />
+              <Text style={[styles.helperText, { color: colors.textMuted, marginTop: -4, marginBottom: 4 }]}>
+                Από Android 13 και μετά, το λειτουργικό απαιτεί ξεχωριστή άδεια για ειδοποιήσεις σε
+                ακριβή ώρα. Πάτα εδώ και ενεργοποίησε το "Alarms & reminders" / "Ειδοποιήσεις &
+                Υπενθυμίσεις" για το MyCarList — χρειάζεται μόνο μία φορά.
+              </Text>
+            </>
+          ) : null}
           <ListItem icon="help-circle-outline" title="Πώς λειτουργεί το MyCarList;" onPress={() => navigation.navigate('DashboardTab', { screen: 'Help' })} />
         </Card>
 

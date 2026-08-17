@@ -1,5 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import * as IntentLauncher from 'expo-intent-launcher';
+import * as Application from 'expo-application';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -23,6 +25,25 @@ export async function ensureNotificationPermission() {
     });
   }
   return final === 'granted';
+}
+
+// Ανοίγει απευθείας την ειδική οθόνη ρυθμίσεων του Android όπου ο χρήστης
+// ενεργοποιεί τα "Ακριβή Alarms" (SCHEDULE_EXACT_ALARM) για την εφαρμογή.
+// Αυτή η άδεια είναι απαραίτητη από Android 13+ ώστε οι προγραμματισμένες
+// ειδοποιήσεις (υπενθυμίσεις, ΚΤΕΟ/ασφάλεια/κάρτα καυσαερίων) να έρχονται
+// πράγματι στην ώρα τους — δεν υπάρχει αυτόματο pop-up γι' αυτήν, ο χρήστης
+// πρέπει να την ενεργοποιήσει χειροκίνητα μία φορά.
+export async function openExactAlarmSettings() {
+  if (Platform.OS !== 'android') return;
+  try {
+    await IntentLauncher.startActivityAsync(
+      IntentLauncher.ActivityAction.REQUEST_SCHEDULE_EXACT_ALARM,
+      { data: 'package:' + Application.applicationId }
+    );
+  } catch (e) {
+    // Σε παλιότερα Android (πριν το 12) αυτή η οθόνη δεν υπάρχει καν —
+    // δεν χρειάζεται καν η άδεια εκεί, οπότε αγνοούμε σιωπηλά.
+  }
 }
 
 function computeTriggerDate(reminder) {

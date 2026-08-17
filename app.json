@@ -18,7 +18,8 @@
       "package": "com.autovault.app",
       "permissions": [
         "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE"
+        "WRITE_EXTERNAL_STORAGE",
+        "SCHEDULE_EXACT_ALARM"
       ]
     },
     "web": {
