@@ -1,7 +1,5 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import * as IntentLauncher from 'expo-intent-launcher';
-import * as Application from 'expo-application';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -27,31 +25,43 @@ export async function ensureNotificationPermission() {
   return final === 'granted';
 }
 
-// Ανοίγει απευθείας την ειδική οθόνη ρυθμίσεων του Android όπου ο χρήστης
-// ενεργοποιεί τα "Ακριβή Alarms" (SCHEDULE_EXACT_ALARM) για την εφαρμογή.
-// Αυτή η άδεια είναι απαραίτητη από Android 13+ ώστε οι προγραμματισμένες
-// ειδοποιήσεις (υπενθυμίσεις, ΚΤΕΟ/ασφάλεια/κάρτα καυσαερίων) να έρχονται
-// πράγματι στην ώρα τους — δεν υπάρχει αυτόματο pop-up γι' αυτήν, ο χρήστης
-// πρέπει να την ενεργοποιήσει χειροκίνητα μία φορά.
-export async function openExactAlarmSettings() {
-  if (Platform.OS !== 'android') return;
-  try {
-    await IntentLauncher.startActivityAsync(
-      IntentLauncher.ActivityAction.REQUEST_SCHEDULE_EXACT_ALARM,
-      { data: 'package:' + Application.applicationId }
-    );
-  } catch (e) {
-    // Σε παλιότερα Android (πριν το 12) αυτή η οθόνη δεν υπάρχει καν —
-    // δεν χρειάζεται καν η άδεια εκεί, οπότε αγνοούμε σιωπηλά.
-  }
-}
+// ---------------------------------------------------------------------------
+// Σημείωση σχεδίασης: χρησιμοποιούμε trigger τύπου TIME_INTERVAL ("σε Χ
+// δευτερόλεπτα από τώρα") αντί για DATE ("σε συγκεκριμένη ώρα"). Το Android
+// αντιμετωπίζει τα DATE triggers ως "exact alarms", που από το Android 12+
+// απαιτούν ειδική άδεια (SCHEDULE_EXACT_ALARM) που ο χρήστης πρέπει να
+// ενεργοποιήσει χειροκίνητα — αλλιώς η ειδοποίηση απλά δεν έρχεται ποτέ,
+// χωρίς κανένα ορατό σφάλμα. Το TIME_INTERVAL δεν χρειάζεται αυτή την άδεια
+// και «δουλεύει από το κουτί» για όλους τους χρήστες — με πιθανό κόστος
+// μερικών λεπτών καθυστέρηση σε ακραίες περιπτώσεις εξοικονόμησης μπαταρίας,
+// κάτι αμελητέο για υπενθυμίσεις ΚΤΕΟ/ασφάλειας.
+// ---------------------------------------------------------------------------
 
-function computeTriggerDate(reminder) {
-  if (!reminder.targetDate) return null;
-  const target = new Date(reminder.targetDate);
-  const trigger = new Date(target.getTime() - Number(reminder.leadTimeDays || 7) * 86400000);
+function computeTriggerDate(targetDateStr, leadDays) {
+  if (!targetDateStr) return null;
+  const target = new Date(targetDateStr);
+  const trigger = new Date(target.getTime() - Number(leadDays || 0) * 86400000);
   trigger.setHours(9, 0, 0, 0);
   return trigger;
+}
+
+async function scheduleAt(identifier, triggerDate, content) {
+  if (!triggerDate) return;
+  const seconds = Math.round((triggerDate.getTime() - Date.now()) / 1000);
+  if (seconds <= 0) return; // η ημερομηνία-στόχος έχει ήδη περάσει
+  try {
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: { ...content, channelId: 'reminders' },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds,
+        repeats: false,
+      },
+    });
+  } catch (e) {
+    // αν αποτύχει, η υπενθύμιση/προθεσμία παραμένει έστω ορατή μέσα στην εφαρμογή
+  }
 }
 
 export async function cancelReminderNotification(id) {
@@ -63,29 +73,16 @@ export async function cancelReminderNotification(id) {
 }
 
 // Προγραμματίζει (ή ξαναπρογραμματίζει) μία ειδοποίηση για μία υπενθύμιση.
-// Αν η ημερομηνία ειδοποίησης έχει ήδη περάσει, δεν προγραμματίζεται τίποτα.
 export async function scheduleReminderNotification(reminder) {
   await cancelReminderNotification(reminder.id);
-  const trigger = computeTriggerDate(reminder);
-  if (!trigger || trigger.getTime() <= Date.now()) return;
-
+  const trigger = computeTriggerDate(reminder.targetDate, reminder.leadTimeDays || 7);
   const isCheck = reminder.reminderType === 'check';
+  const targetLabel = reminder.targetDate ? new Date(reminder.targetDate).toLocaleDateString('el-GR') : '';
   const title = isCheck ? '🔧 Χρειάζεται έλεγχος' : '⏰ Πλησιάζει λήξη';
-  const targetLabel = new Date(reminder.targetDate).toLocaleDateString('el-GR');
   const body = isCheck
     ? `${reminder.title} — προγραμματισμένος έλεγχος στις ${targetLabel}`
     : `${reminder.title} λήγει στις ${targetLabel}`;
-
-  try {
-    await Notifications.scheduleNotificationAsync({
-      identifier: reminder.id,
-      content: { title, body, channelId: 'reminders' },
-      trigger,
-    });
-  } catch (e) {
-    // αν αποτύχει (π.χ. χωρίς άδεια), δεν κάνουμε crash — η υπενθύμιση παραμένει
-    // ορατή μέσα στην εφαρμογή έστω κι αν δεν έρθει push ειδοποίηση
-  }
+  await scheduleAt(reminder.id, trigger, { title, body });
 }
 
 // Ξαναπρογραμματίζει όλες τις ενεργές υπενθυμίσεις — καλείται στο άνοιγμα της
@@ -120,46 +117,28 @@ export async function cancelExpiryNotifications(id) {
   }
 }
 
-async function scheduleExpiryAt(identifier, expiryDate, leadDays, kindLabel) {
-  const target = new Date(expiryDate);
-  const trigger = new Date(target.getTime() - Number(leadDays) * 86400000);
-  trigger.setHours(9, 0, 0, 0);
-  if (trigger.getTime() <= Date.now()) return;
-  const targetLabel = target.toLocaleDateString('el-GR');
-  try {
-    await Notifications.scheduleNotificationAsync({
-      identifier,
-      content: {
-        title: '⏰ Πλησιάζει λήξη',
-        body: `${kindLabel} λήγει στις ${targetLabel}`,
-        channelId: 'reminders',
-      },
-      trigger,
-    });
-  } catch (e) {
-    // αν αποτύχει, η προθεσμία παραμένει έστω ορατή μέσα στην εφαρμογή
-  }
-}
-
 // entity: { id, expiryDate, kindLabel, notifyMode, notifyLeadDays }
 // kindLabel π.χ. "ΚΤΕΟ", "Κάρτα καυσαερίων", "Ασφάλεια"
 export async function scheduleExpiryNotifications(entity) {
   await cancelExpiryNotifications(entity.id);
   if (!entity.expiryDate || entity.notifyMode === 'none') return;
 
+  const targetLabel = new Date(entity.expiryDate).toLocaleDateString('el-GR');
+  const content = {
+    title: '⏰ Πλησιάζει λήξη',
+    body: `${entity.kindLabel} λήγει στις ${targetLabel}`,
+  };
+
   if (entity.notifyMode === 'custom') {
-    await scheduleExpiryAt(
-      `${entity.id}-expcustom`,
-      entity.expiryDate,
-      entity.notifyLeadDays || 7,
-      entity.kindLabel
-    );
+    const trigger = computeTriggerDate(entity.expiryDate, entity.notifyLeadDays || 7);
+    await scheduleAt(`${entity.id}-expcustom`, trigger, content);
     return;
   }
 
   // 'auto' (προεπιλογή) — 14 / 7 / 1 ημέρες πριν
   for (const days of AUTO_EXPIRY_OFFSETS) {
-    await scheduleExpiryAt(`${entity.id}-exp${days}`, entity.expiryDate, days, entity.kindLabel);
+    const trigger = computeTriggerDate(entity.expiryDate, days);
+    await scheduleAt(`${entity.id}-exp${days}`, trigger, content);
   }
 }
 
