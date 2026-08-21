@@ -2,19 +2,22 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View, Text, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { TextField, ChipSelector } from '../components/FormField';
 import { PrimaryButton, ScreenHeader, IconButton } from '../components/UI';
-import { CAR_TIRE_POSITIONS, MOTO_TIRE_POSITIONS } from '../data/constants';
+import { getCarTirePositions, getMotoTirePositions } from '../data/constants';
 import { latestMileage, toNumber } from '../utils/calculations';
 
 export default function TireFormScreen({ navigation, route }) {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, tireEntries, tireCrud, fuelEntries, serviceEntries, byVehicle } = useVehicles();
   const entryId = route.params?.entryId;
   const existing = tireEntries.find((e) => e.id === entryId);
   const isMoto = activeVehicle?.type === 'moto';
-  const positions = isMoto ? MOTO_TIRE_POSITIONS : CAR_TIRE_POSITIONS;
+  const positions = isMoto ? getMotoTirePositions(t) : getCarTirePositions(t);
 
   const [position, setPosition] = useState(existing?.position || positions[0].key);
   const [brand, setBrand] = useState(existing?.brand || '');
@@ -46,9 +49,9 @@ export default function TireFormScreen({ navigation, route }) {
   };
 
   const remove = () => {
-    Alert.alert('Διαγραφή', 'Διαγραφή αυτής της καταχώρησης;', [
-      { text: 'Άκυρο', style: 'cancel' },
-      { text: 'Διαγραφή', style: 'destructive', onPress: () => { tireCrud.remove(existing.id); navigation.goBack(); } },
+    Alert.alert(t('common.delete'), t('tires.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => { tireCrud.remove(existing.id); navigation.goBack(); } },
     ]);
   };
 
@@ -56,36 +59,36 @@ export default function TireFormScreen({ navigation, route }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
         <ScreenHeader
-          title={existing ? 'Επεξεργασία καταχώρησης' : isMoto ? 'Νέο λάστιχο' : 'Νέα καταχώρηση ελαστικών'}
+          title={existing ? t('tires.editTitle') : isMoto ? t('tires.newTitleMoto') : t('tires.newTitleCar')}
           right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
         />
 
-        <ChipSelector label="Θέση" options={positions} value={position} onChange={setPosition} />
-        <TextField label="Μάρκα" value={brand} onChangeText={setBrand} placeholder="π.χ. Michelin" />
-        <TextField label="Μοντέλο" value={model} onChangeText={setModel} placeholder="π.χ. Pilot Sport" />
-        <TextField label="Διάσταση" value={size} onChangeText={setSize} placeholder={isMoto ? 'π.χ. 120/70-15' : 'π.χ. 205/55R16'} />
-        <TextField label="Ημερομηνία" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-        <TextField label="Χιλιόμετρα τοποθέτησης" value={mileage} onChangeText={setMileage} keyboardType="number-pad" placeholder="π.χ. 40000" />
-        <TextField label="Κόστος (€)" value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
-        <TextField label="Αναμενόμενα km διάρκειας" value={expectedKm} onChangeText={setExpectedKm} keyboardType="number-pad" placeholder="π.χ. 40000" />
+        <ChipSelector label={t('tires.position')} options={positions} value={position} onChange={setPosition} />
+        <TextField label={t('tires.brand')} value={brand} onChangeText={setBrand} placeholder={t('tires.brandPh')} />
+        <TextField label={t('tires.model')} value={model} onChangeText={setModel} placeholder={t('tires.modelPh')} />
+        <TextField label={t('tires.size')} value={size} onChangeText={setSize} placeholder={isMoto ? t('tires.sizePhMoto') : t('tires.sizePhCar')} />
+        <TextField label={t('common.date')} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+        <TextField label={t('tires.mileageFitted')} value={mileage} onChangeText={setMileage} keyboardType="number-pad" placeholder={t('tires.mileageFittedPh')} />
+        <TextField label={t('common.cost')} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
+        <TextField label={t('tires.expectedKm')} value={expectedKm} onChangeText={setExpectedKm} keyboardType="number-pad" placeholder={t('tires.expectedKmPh')} />
 
         {kmDriven !== null ? (
           <View style={[styles.infoBox, { backgroundColor: colors.surfaceVariant }]}>
             <Text style={{ color: colors.text, fontWeight: '600' }}>
-              Έχουν διανυθεί {kmDriven.toLocaleString('el-GR')} km
+              {t('tires.kmDriven', { km: kmDriven.toLocaleString(dateLocale) })}
             </Text>
             {kmRemaining !== null ? (
               <Text style={{ color: colors.textMuted, marginTop: 4 }}>
-                Απομένουν περίπου {Math.max(kmRemaining, 0).toLocaleString('el-GR')} km
+                {t('tires.kmRemaining', { km: Math.max(kmRemaining, 0).toLocaleString(dateLocale) })}
               </Text>
             ) : null}
           </View>
         ) : null}
 
-        <PrimaryButton title={existing ? 'Αποθήκευση' : 'Προσθήκη'} icon="checkmark" onPress={save} />
+        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
         {existing ? (
           <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή</Text>
+            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('common.delete')}</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

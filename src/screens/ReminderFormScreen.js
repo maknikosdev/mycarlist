@@ -2,20 +2,23 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { TextField, ChipSelector } from '../components/FormField';
 import { PrimaryButton, ScreenHeader, IconButton } from '../components/UI';
-import { REMINDER_TYPES, LEAD_TIME_OPTIONS } from '../data/constants';
+import { getReminderTypes, getLeadTimeOptions } from '../data/constants';
 import { toNumber } from '../utils/calculations';
 
 export default function ReminderFormScreen({ navigation, route }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { activeVehicle, reminders, addReminder, updateReminder, removeReminder } = useVehicles();
   const reminderId = route.params?.reminderId;
   const existing = reminders.find((r) => r.id === reminderId);
+  const leadTimeOptions = getLeadTimeOptions(t);
 
   const initialLeadKey = existing
-    ? LEAD_TIME_OPTIONS.some((o) => o.key === String(existing.leadTimeDays))
+    ? leadTimeOptions.some((o) => o.key === String(existing.leadTimeDays))
       ? String(existing.leadTimeDays)
       : 'custom'
     : '7';
@@ -31,7 +34,7 @@ export default function ReminderFormScreen({ navigation, route }) {
 
   const save = () => {
     if (!title.trim() || !targetDate) {
-      Alert.alert('Λείπουν στοιχεία', 'Χρειάζεται τίτλος και ημερομηνία για να λειτουργήσει η υπενθύμιση.');
+      Alert.alert(t('reminders.missingTitle'), t('reminders.missingMessage'));
       return;
     }
     const leadTimeDays = leadTimeKey === 'custom' ? (toNumber(customDays) || 7) : Number(leadTimeKey);
@@ -42,9 +45,9 @@ export default function ReminderFormScreen({ navigation, route }) {
   };
 
   const remove = () => {
-    Alert.alert('Διαγραφή υπενθύμισης', 'Θα σβήσει και η προγραμματισμένη ειδοποίηση. Συνέχεια;', [
-      { text: 'Άκυρο', style: 'cancel' },
-      { text: 'Διαγραφή', style: 'destructive', onPress: () => { removeReminder(existing.id); navigation.goBack(); } },
+    Alert.alert(t('reminders.deleteReminder'), t('reminders.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => { removeReminder(existing.id); navigation.goBack(); } },
     ]);
   };
 
@@ -52,37 +55,35 @@ export default function ReminderFormScreen({ navigation, route }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
         <ScreenHeader
-          title={existing ? 'Επεξεργασία υπενθύμισης' : 'Νέα υπενθύμιση'}
+          title={existing ? t('reminders.editTitle') : t('reminders.newTitle')}
           right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
         />
 
-        <TextField label="Τίτλος" value={title} onChangeText={setTitle} placeholder="π.χ. Αλλαγή λαδιών, Πληρωμή τελών κυκλοφορίας..." />
-        <TextField label="Ημερομηνία" value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
+        <TextField label={t('reminders.titleField')} value={title} onChangeText={setTitle} placeholder={t('reminders.titlePh')} />
+        <TextField label={t('common.date')} value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
 
-        <ChipSelector label="Τύπος ειδοποίησης" options={REMINDER_TYPES} value={reminderType} onChange={setReminderType} />
+        <ChipSelector label={t('reminders.notifyType')} options={getReminderTypes(t)} value={reminderType} onChange={setReminderType} />
         <Text style={[styles.hint, { color: colors.textMuted }]}>
-          {reminderType === 'check'
-            ? 'Η ειδοποίηση θα λέει ότι χρειάζεται έλεγχος/ενέργεια.'
-            : 'Η ειδοποίηση θα λέει ότι κάτι λήγει σε αυτή την ημερομηνία.'}
+          {reminderType === 'check' ? t('reminders.hintCheck') : t('reminders.hintExpiry')}
         </Text>
 
-        <ChipSelector label="Ειδοποίηση πριν από" options={LEAD_TIME_OPTIONS} value={leadTimeKey} onChange={setLeadTimeKey} />
+        <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
         {leadTimeKey === 'custom' ? (
           <TextField
-            label="Ημέρες πριν"
+            label={t('expiryShared.daysBefore')}
             value={customDays}
             onChangeText={setCustomDays}
             keyboardType="number-pad"
-            placeholder="π.χ. 3"
+            placeholder={t('expiryShared.daysBeforePh')}
           />
         ) : null}
 
-        <TextField label="Σημειώσεις" value={notes} onChangeText={setNotes} multiline placeholder="Προαιρετικά..." />
+        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
 
-        <PrimaryButton title={existing ? 'Αποθήκευση' : 'Προσθήκη'} icon="checkmark" onPress={save} />
+        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
         {existing ? (
           <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή υπενθύμισης</Text>
+            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('reminders.deleteReminder')}</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

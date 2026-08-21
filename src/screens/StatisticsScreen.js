@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BarChart, LineChart } from 'react-native-chart-kit';
+import { BarChart } from 'react-native-chart-kit';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import Card from '../components/Card';
 import StatRow from '../components/StatRow';
@@ -22,6 +23,7 @@ const screenWidth = Dimensions.get('window').width;
 
 export default function StatisticsScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const {
     activeVehicle,
     byVehicle,
@@ -70,7 +72,7 @@ export default function StatisticsScreen({ navigation }) {
   if (!activeVehicle) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-        <View style={styles.container}><EmptyState icon="stats-chart-outline" title="Πρόσθεσε πρώτα ένα όχημα" /></View>
+        <View style={styles.container}><EmptyState icon="stats-chart-outline" title={t('common.addFirstVehicle')} /></View>
       </SafeAreaView>
     );
   }
@@ -85,50 +87,55 @@ export default function StatisticsScreen({ navigation }) {
     propsForBackgroundLines: { stroke: colors.border },
   };
 
+  const PERIOD_OPTIONS = [
+    { key: 'month', label: t('statistics.month') },
+    { key: 'year', label: t('statistics.year') },
+  ];
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader title="Στατιστικά" />
+        <ScreenHeader title={t('statistics.title')} />
         <VehicleSwitcher onAddPress={() => navigation.navigate('DashboardTab', { screen: 'VehicleForm' })} />
 
         <Card>
           {!isElectric && (
             <StatRow
               icon="speedometer-outline"
-              label="Μέση κατανάλωση"
+              label={t('statistics.avgConsumption')}
               value={averageConsumption(vFuel) !== null ? `${averageConsumption(vFuel).toFixed(1)} L/100km` : null}
             />
           )}
           <StatRow
             icon={isElectric ? 'flash-outline' : 'water-outline'}
-            label={isElectric ? 'Σύνολο kWh' : 'Σύνολο λίτρων'}
+            label={isElectric ? t('statistics.totalKwh') : t('statistics.totalLiters')}
             value={
               isElectric
                 ? `${sumField(vFuel, 'kwh').toFixed(1)} kWh`
                 : `${sumField(vFuel, 'liters').toFixed(1)} L`
             }
           />
-          <StatRow icon="cash-outline" label="Συνολικό κόστος καυσίμων" value={`${fuelCost.toFixed(2)} €`} />
-          <StatRow icon="build-outline" label="Έξοδα service" value={`${serviceCost.toFixed(2)} €`} />
-          <StatRow icon="ellipse-outline" label="Έξοδα ελαστικών" value={`${tiresCost.toFixed(2)} €`} />
-          <StatRow icon="shield-checkmark-outline" label="Έξοδα ασφάλειας" value={`${insuranceCost.toFixed(2)} €`} />
-          <StatRow icon="checkmark-done-circle-outline" label="Έξοδα ΚΤΕΟ" value={`${kteoCost.toFixed(2)} €`} />
-          <StatRow icon="wallet-outline" label="Συνολικό κόστος κατοχής" value={`${totalCost.toFixed(2)} €`} />
+          <StatRow icon="cash-outline" label={t('statistics.totalFuelCost')} value={`${fuelCost.toFixed(2)} €`} />
+          <StatRow icon="build-outline" label={t('statistics.serviceCost')} value={`${serviceCost.toFixed(2)} €`} />
+          <StatRow icon="ellipse-outline" label={t('statistics.tiresCost')} value={`${tiresCost.toFixed(2)} €`} />
+          <StatRow icon="shield-checkmark-outline" label={t('statistics.insuranceCost')} value={`${insuranceCost.toFixed(2)} €`} />
+          <StatRow icon="checkmark-done-circle-outline" label={t('statistics.kteoCost')} value={`${kteoCost.toFixed(2)} €`} />
+          <StatRow icon="wallet-outline" label={t('statistics.totalOwnership')} value={`${totalCost.toFixed(2)} €`} />
           <StatRow
             icon="trending-down-outline"
-            label="Κόστος ανά km"
+            label={t('statistics.costPerKm')}
             value={
               currentMileage && totalCost
                 ? `${(totalCost / currentMileage).toFixed(3)} €/km`
                 : costPerKm(vFuel) !== null
-                ? `${costPerKm(vFuel).toFixed(3)} €/km (καύσιμο)`
+                ? t('statistics.costPerKmFuelOnly', { v: costPerKm(vFuel).toFixed(3) })
                 : null
             }
           />
           {!isElectric && (
             <StatRow
               icon="pricetag-outline"
-              label="Μέση τιμή καυσίμου"
+              label={t('statistics.avgFuelPrice')}
               value={averageFuelPrice(vFuel) !== null ? `${averageFuelPrice(vFuel).toFixed(3)} €` : null}
             />
           )}
@@ -136,9 +143,9 @@ export default function StatisticsScreen({ navigation }) {
 
         <Card>
           <View style={styles.chartHeader}>
-            <Text style={[styles.chartTitle, { color: colors.text }]}>Έξοδα ανά περίοδο</Text>
+            <Text style={[styles.chartTitle, { color: colors.text }]}>{t('statistics.expensesByPeriod')}</Text>
             <View style={styles.periodToggle}>
-              {[{ key: 'month', label: 'Μήνας' }, { key: 'year', label: 'Έτος' }].map((p) => (
+              {PERIOD_OPTIONS.map((p) => (
                 <TouchableOpacity
                   key={p.key}
                   onPress={() => setPeriod(p.key)}
@@ -168,7 +175,7 @@ export default function StatisticsScreen({ navigation }) {
             />
           ) : (
             <Text style={{ color: colors.textMuted, paddingVertical: 20, textAlign: 'center' }}>
-              Δεν υπάρχουν αρκετά δεδομένα ακόμα.
+              {t('statistics.notEnoughData')}
             </Text>
           )}
         </Card>

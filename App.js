@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
+import { LanguageProvider } from './src/i18n/LanguageContext';
 import { VehicleProvider, useVehicles } from './src/context/VehicleContext';
 import BottomTabs from './src/navigation/BottomTabs';
 
@@ -74,9 +75,11 @@ function Root() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <Root />
-      </ThemeProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <Root />
+        </ThemeProvider>
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }

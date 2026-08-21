@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import Card from '../components/Card';
 import StatRow from '../components/StatRow';
@@ -18,8 +19,9 @@ import {
 
 export default function DashboardScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const {
-    vehicles,
     activeVehicle,
     byVehicle,
     fuelEntries,
@@ -61,14 +63,14 @@ export default function DashboardScreen({ navigation }) {
 
   const reminders = useMemo(() => {
     const list = [];
-    if (nextKteo) list.push({ label: 'ΚΤΕΟ', date: nextKteo.expiry, icon: 'checkmark-done-circle-outline' });
-    if (nextEmissions) list.push({ label: 'Κάρτα καυσαερίων', date: nextEmissions.expiry, icon: 'cloud-outline' });
-    if (nextInsurance) list.push({ label: 'Ασφάλεια', date: nextInsurance.end, icon: 'shield-checkmark-outline' });
+    if (nextKteo) list.push({ label: t('kteo.title'), date: nextKteo.expiry, icon: 'checkmark-done-circle-outline' });
+    if (nextEmissions) list.push({ label: t('emissions.title'), date: nextEmissions.expiry, icon: 'cloud-outline' });
+    if (nextInsurance) list.push({ label: t('insurance.title'), date: nextInsurance.end, icon: 'shield-checkmark-outline' });
     return list
       .filter((r) => r.date)
       .sort((a, b) => new Date(a.date) - new Date(b.date))
       .slice(0, 1);
-  }, [nextKteo, nextEmissions, nextInsurance]);
+  }, [nextKteo, nextEmissions, nextInsurance, t]);
 
   if (!activeVehicle) {
     return (
@@ -76,11 +78,11 @@ export default function DashboardScreen({ navigation }) {
         <View style={styles.container}>
           <EmptyState
             icon="car-sport-outline"
-            title="Δεν έχεις προσθέσει όχημα ακόμα"
-            message="Πρόσθεσε ένα αυτοκίνητο ή μηχανή για να ξεκινήσεις να καταγράφεις τα πάντα."
+            title={t('dashboard.noVehicleTitle')}
+            message={t('dashboard.noVehicleMessage')}
           />
           <PrimaryButton
-            title="Προσθήκη Οχήματος"
+            title={t('dashboard.addVehicle')}
             icon="add-circle-outline"
             onPress={() => navigation.navigate('VehicleForm')}
           />
@@ -111,10 +113,10 @@ export default function DashboardScreen({ navigation }) {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.vehicleTitle, { color: colors.text }]}>
-                {activeVehicle.brand || (isMoto ? 'Μηχανή' : 'Αυτοκίνητο')} {activeVehicle.model || ''}
+                {activeVehicle.brand || (isMoto ? t('vehicleTypes.moto') : t('vehicleTypes.car'))} {activeVehicle.model || ''}
               </Text>
               <Text style={[styles.vehicleSub, { color: colors.textMuted }]}>
-                {[activeVehicle.year, activeVehicle.plate].filter(Boolean).join(' • ') || 'Πάτησε για επεξεργασία στοιχείων'}
+                {[activeVehicle.year, activeVehicle.plate].filter(Boolean).join(' • ') || t('dashboard.tapToEdit')}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
@@ -124,63 +126,63 @@ export default function DashboardScreen({ navigation }) {
 
           <StatRow
             icon="speedometer-outline"
-            label="Τρέχοντα χιλιόμετρα"
-            value={currentMileage !== null ? `${currentMileage.toLocaleString('el-GR')} km` : null}
+            label={t('dashboard.currentMileage')}
+            value={currentMileage !== null ? `${currentMileage.toLocaleString(dateLocale)} km` : null}
           />
           <StatRow
             icon="build-outline"
-            label="Από τελευταίο service"
-            value={kmSinceService !== null ? `${kmSinceService.toLocaleString('el-GR')} km` : null}
+            label={t('dashboard.sinceLastService')}
+            value={kmSinceService !== null ? `${kmSinceService.toLocaleString(dateLocale)} km` : null}
           />
           <StatRow
             icon={isMoto ? 'radio-button-on-outline' : 'ellipse-outline'}
-            label={isMoto ? 'Από αλλαγή λάστιχων' : 'Από αλλαγή ελαστικών'}
-            value={kmSinceTire !== null ? `${kmSinceTire.toLocaleString('el-GR')} km` : null}
+            label={isMoto ? t('dashboard.sinceLastTireMoto') : t('dashboard.sinceLastTireCar')}
+            value={kmSinceTire !== null ? `${kmSinceTire.toLocaleString(dateLocale)} km` : null}
           />
           <StatRow
             icon="water-outline"
-            label="Τελευταίος ανεφοδιασμός"
-            value={lastFuel ? new Date(lastFuel.date).toLocaleDateString('el-GR') : null}
+            label={t('dashboard.lastFuelUp')}
+            value={lastFuel ? new Date(lastFuel.date).toLocaleDateString(dateLocale) : null}
             sub={lastFuel?.totalCost ? `${Number(lastFuel.totalCost).toFixed(2)} €` : null}
           />
         </Card>
 
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Προθεσμίες</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('dashboard.deadlines')}</Text>
           <StatRow
             icon="checkmark-done-circle-outline"
-            label="Επόμενο ΚΤΕΟ"
-            value={nextKteo?.expiry ? new Date(nextKteo.expiry).toLocaleDateString('el-GR') : null}
+            label={t('dashboard.nextKteo')}
+            value={nextKteo?.expiry ? new Date(nextKteo.expiry).toLocaleDateString(dateLocale) : null}
             status={nextKteo?.expiry ? expiryStatus(nextKteo.expiry) : undefined}
             onPress={() => navigation.navigate('Kteo')}
           />
           {!isMoto && (
             <StatRow
               icon="cloud-outline"
-              label="Κάρτα καυσαερίων"
-              value={nextEmissions?.expiry ? new Date(nextEmissions.expiry).toLocaleDateString('el-GR') : null}
+              label={t('dashboard.emissionsCard')}
+              value={nextEmissions?.expiry ? new Date(nextEmissions.expiry).toLocaleDateString(dateLocale) : null}
               status={nextEmissions?.expiry ? expiryStatus(nextEmissions.expiry) : undefined}
               onPress={() => navigation.navigate('Emissions')}
             />
           )}
           <StatRow
             icon="shield-checkmark-outline"
-            label="Ασφάλεια"
-            value={nextInsurance?.end ? new Date(nextInsurance.end).toLocaleDateString('el-GR') : null}
+            label={t('dashboard.insurance')}
+            value={nextInsurance?.end ? new Date(nextInsurance.end).toLocaleDateString(dateLocale) : null}
             status={nextInsurance?.end ? expiryStatus(nextInsurance.end) : undefined}
             onPress={() => navigation.navigate('Insurance')}
           />
           <StatRow
             icon="cash-outline"
-            label="Έξοδα μήνα"
+            label={t('dashboard.monthExpenses')}
             value={`${monthCost.toFixed(2)} €`}
           />
           {reminders[0] ? (
             <StatRow
               icon="notifications-outline"
               iconColor={colors.warning}
-              label="Επόμενη υπενθύμιση"
-              value={`${reminders[0].label} — ${new Date(reminders[0].date).toLocaleDateString('el-GR')}`}
+              label={t('dashboard.nextReminder')}
+              value={`${reminders[0].label} — ${new Date(reminders[0].date).toLocaleDateString(dateLocale)}`}
               status={expiryStatus(reminders[0].date)}
             />
           ) : null}
@@ -189,22 +191,22 @@ export default function DashboardScreen({ navigation }) {
         <View style={styles.quickGrid}>
           <QuickAction
             icon="water-outline"
-            label="Ανεφοδιασμός"
+            label={t('dashboard.quickRefuel')}
             onPress={() => navigation.navigate('FuelTab', { screen: 'FuelForm' })}
           />
           <QuickAction
             icon="build-outline"
-            label="Service"
+            label={t('dashboard.quickService')}
             onPress={() => navigation.navigate('ServiceTab', { screen: 'ServiceForm' })}
           />
           <QuickAction
             icon={isMoto ? 'radio-button-on-outline' : 'ellipse-outline'}
-            label={isMoto ? 'Λάστιχα' : 'Ελαστικά'}
+            label={isMoto ? t('dashboard.quickTiresMoto') : t('dashboard.quickTiresCar')}
             onPress={() => navigation.navigate('Tires')}
           />
-          <QuickAction icon="document-text-outline" label="Έγγραφα" onPress={() => navigation.navigate('Documents')} />
-          <QuickAction icon="shield-checkmark-outline" label="Ασφάλεια" onPress={() => navigation.navigate('Insurance')} />
-          <QuickAction icon="alarm-outline" label="Υπενθυμίσεις" onPress={() => navigation.navigate('Reminders')} />
+          <QuickAction icon="document-text-outline" label={t('dashboard.quickDocuments')} onPress={() => navigation.navigate('Documents')} />
+          <QuickAction icon="shield-checkmark-outline" label={t('dashboard.quickInsurance')} onPress={() => navigation.navigate('Insurance')} />
+          <QuickAction icon="alarm-outline" label={t('dashboard.quickReminders')} onPress={() => navigation.navigate('Reminders')} />
         </View>
       </ScrollView>
     </SafeAreaView>

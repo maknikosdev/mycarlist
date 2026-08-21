@@ -2,22 +2,25 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { TextField, ChipSelector } from '../components/FormField';
 import { PrimaryButton, ScreenHeader, IconButton, EmptyState, ListItem } from '../components/UI';
 import { sortByDateDesc, expiryStatus, toNumber } from '../utils/calculations';
-import { NOTIFY_MODE_OPTIONS, LEAD_TIME_OPTIONS } from '../data/constants';
+import { getNotifyModeOptions, getLeadTimeOptions } from '../data/constants';
 import { scheduleExpiryNotifications, cancelExpiryNotifications } from '../utils/notifications';
 
 export function InsuranceListScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, byVehicle, insuranceEntries } = useVehicles();
   const list = useMemo(() => sortByDateDesc(byVehicle(insuranceEntries), 'end'), [insuranceEntries, activeVehicle]);
 
   if (!activeVehicle) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-        <View style={styles.container}><EmptyState icon="shield-checkmark-outline" title="Πρόσθεσε πρώτα ένα όχημα" /></View>
+        <View style={styles.container}><EmptyState icon="shield-checkmark-outline" title={t('common.addFirstVehicle')} /></View>
       </SafeAreaView>
     );
   }
@@ -25,12 +28,12 @@ export function InsuranceListScreen({ navigation }) {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={styles.container}>
-        <ScreenHeader title="Ασφάλεια" right={<IconButton icon="add-circle" size={30} onPress={() => navigation.navigate('InsuranceForm')} />} />
+        <ScreenHeader title={t('insurance.title')} right={<IconButton icon="add-circle" size={30} onPress={() => navigation.navigate('InsuranceForm')} />} />
         <FlatList
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingBottom: 30 }}
-          ListEmptyComponent={<EmptyState icon="shield-checkmark-outline" title="Δεν υπάρχουν συμβόλαια ασφάλειας" />}
+          ListEmptyComponent={<EmptyState icon="shield-checkmark-outline" title={t('insurance.emptyTitle')} />}
           renderItem={({ item }) => (
             <ListItem
               icon="shield-checkmark-outline"
@@ -39,9 +42,9 @@ export function InsuranceListScreen({ navigation }) {
                   ? { ok: colors.success, soon: colors.warning, urgent: colors.danger, expired: colors.danger, none: colors.primary }[expiryStatus(item.end)]
                   : colors.primary
               }
-              title={item.company || 'Ασφαλιστική εταιρεία'}
+              title={item.company || t('insurance.company')}
               subtitle={[
-                item.end ? `Λήξη: ${new Date(item.end).toLocaleDateString('el-GR')}` : null,
+                item.end ? `${t('expiryShared.expiryLabel')}: ${new Date(item.end).toLocaleDateString(dateLocale)}` : null,
                 item.cost ? `${Number(item.cost).toFixed(2)} €` : null,
               ].filter(Boolean).join(' • ')}
               onPress={() => navigation.navigate('InsuranceForm', { entryId: item.id })}
@@ -55,12 +58,14 @@ export function InsuranceListScreen({ navigation }) {
 
 export function InsuranceFormScreen({ navigation, route }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { activeVehicle, insuranceEntries, insuranceCrud } = useVehicles();
   const entryId = route.params?.entryId;
   const existing = insuranceEntries.find((e) => e.id === entryId);
+  const leadTimeOptions = getLeadTimeOptions(t);
 
   const initialLeadKey = existing?.notifyLeadDays
-    ? LEAD_TIME_OPTIONS.some((o) => o.key === String(existing.notifyLeadDays))
+    ? leadTimeOptions.some((o) => o.key === String(existing.notifyLeadDays))
       ? String(existing.notifyLeadDays)
       : 'custom'
     : '7';
@@ -89,7 +94,7 @@ export function InsuranceFormScreen({ navigation, route }) {
       id = insuranceCrud.add(activeVehicle.id, payload);
     }
 
-    scheduleExpiryNotifications({ id, expiryDate: end, kindLabel: 'Ασφάλεια', notifyMode, notifyLeadDays });
+    scheduleExpiryNotifications({ id, expiryDate: end, kindLabel: t('insurance.title'), notifyMode, notifyLeadDays });
     navigation.goBack();
   };
 
@@ -102,27 +107,27 @@ export function InsuranceFormScreen({ navigation, route }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.formContainer}>
-        <ScreenHeader title={existing ? 'Επεξεργασία ασφάλειας' : 'Νέο συμβόλαιο ασφάλειας'} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
-        <TextField label="Ασφαλιστική εταιρεία" value={company} onChangeText={setCompany} placeholder="π.χ. Interamerican" />
-        <TextField label="Αριθμός συμβολαίου" value={contract} onChangeText={setContract} placeholder="π.χ. 123456789" />
-        <TextField label="Έναρξη" value={start} onChangeText={setStart} placeholder="YYYY-MM-DD" />
-        <TextField label="Λήξη" value={end} onChangeText={setEnd} placeholder="YYYY-MM-DD" />
-        <TextField label="Κόστος (€)" value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
+        <ScreenHeader title={existing ? t('insurance.editTitle') : t('insurance.newTitle')} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
+        <TextField label={t('insurance.company')} value={company} onChangeText={setCompany} placeholder={t('insurance.companyPh')} />
+        <TextField label={t('insurance.contractNumber')} value={contract} onChangeText={setContract} placeholder={t('insurance.contractNumberPh')} />
+        <TextField label={t('insurance.start')} value={start} onChangeText={setStart} placeholder="YYYY-MM-DD" />
+        <TextField label={t('insurance.end')} value={end} onChangeText={setEnd} placeholder="YYYY-MM-DD" />
+        <TextField label={t('common.cost')} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
 
-        <ChipSelector label="Ειδοποίηση λήξης" options={NOTIFY_MODE_OPTIONS} value={notifyMode} onChange={setNotifyMode} />
+        <ChipSelector label={t('expiryShared.notifyMode')} options={getNotifyModeOptions(t)} value={notifyMode} onChange={setNotifyMode} />
         {notifyMode === 'custom' ? (
           <>
-            <ChipSelector label="Ειδοποίηση πριν από" options={LEAD_TIME_OPTIONS} value={leadTimeKey} onChange={setLeadTimeKey} />
+            <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
             {leadTimeKey === 'custom' ? (
-              <TextField label="Ημέρες πριν" value={customDays} onChangeText={setCustomDays} keyboardType="number-pad" placeholder="π.χ. 3" />
+              <TextField label={t('expiryShared.daysBefore')} value={customDays} onChangeText={setCustomDays} keyboardType="number-pad" placeholder={t('expiryShared.daysBeforePh')} />
             ) : null}
           </>
         ) : null}
 
-        <PrimaryButton title={existing ? 'Αποθήκευση' : 'Προσθήκη'} icon="checkmark" onPress={save} />
+        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
         {existing ? (
           <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή συμβολαίου</Text>
+            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('insurance.deleteContract')}</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

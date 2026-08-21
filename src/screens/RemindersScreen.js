@@ -2,10 +2,11 @@ import React, { useMemo } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { sortByDateAsc, daysUntil } from '../utils/calculations';
 import { ScreenHeader, EmptyState, ListItem, IconButton } from '../components/UI';
-import { LEAD_TIME_OPTIONS, REMINDER_TYPES } from '../data/constants';
+import { getLeadTimeOptions, getReminderTypes } from '../data/constants';
 
 function statusFor(targetDate, leadTimeDays) {
   const d = daysUntil(targetDate);
@@ -18,14 +19,18 @@ function statusFor(targetDate, leadTimeDays) {
 
 export default function RemindersScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, byVehicle, reminders } = useVehicles();
   const list = useMemo(() => sortByDateAsc(byVehicle(reminders), 'targetDate'), [reminders, activeVehicle]);
+  const leadTimeOptions = getLeadTimeOptions(t);
+  const reminderTypes = getReminderTypes(t);
 
   if (!activeVehicle) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
         <View style={styles.container}>
-          <EmptyState icon="alarm-outline" title="Πρόσθεσε πρώτα ένα όχημα" />
+          <EmptyState icon="alarm-outline" title={t('common.addFirstVehicle')} />
         </View>
       </SafeAreaView>
     );
@@ -35,8 +40,8 @@ export default function RemindersScreen({ navigation }) {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={styles.container}>
         <ScreenHeader
-          title="Υπενθυμίσεις"
-          subtitle="Φτιάξε τις δικές σου ειδοποιήσεις"
+          title={t('reminders.title')}
+          subtitle={t('reminders.subtitle')}
           right={<IconButton icon="add-circle" size={30} onPress={() => navigation.navigate('ReminderForm')} />}
         />
         <FlatList
@@ -46,17 +51,17 @@ export default function RemindersScreen({ navigation }) {
           ListEmptyComponent={
             <EmptyState
               icon="alarm-outline"
-              title="Δεν έχεις φτιάξει καμία υπενθύμιση"
-              message='Πάτησε το "+" για να προσθέσεις κάτι που θέλεις να σου θυμίζει η εφαρμογή.'
+              title={t('reminders.emptyTitle')}
+              message={t('reminders.emptyMessage')}
             />
           }
           renderItem={({ item }) => {
             const st = statusFor(item.targetDate, Number(item.leadTimeDays || 7));
             const d = daysUntil(item.targetDate);
-            const typeLabel = REMINDER_TYPES.find((t) => t.key === item.reminderType)?.label || '';
+            const typeLabel = reminderTypes.find((rt) => rt.key === item.reminderType)?.label || '';
             const leadLabel =
-              LEAD_TIME_OPTIONS.find((o) => o.key === String(item.leadTimeDays))?.label ||
-              `${item.leadTimeDays} ημέρες πριν`;
+              leadTimeOptions.find((o) => o.key === String(item.leadTimeDays))?.label ||
+              t('reminders.daysBeforeFallback', { n: item.leadTimeDays });
             return (
               <ListItem
                 icon={item.reminderType === 'check' ? 'construct-outline' : 'time-outline'}
@@ -65,9 +70,9 @@ export default function RemindersScreen({ navigation }) {
                 }
                 title={item.title}
                 subtitle={[
-                  new Date(item.targetDate).toLocaleDateString('el-GR'),
-                  d !== null ? (d >= 0 ? `σε ${d} ημέρες` : 'έχει περάσει') : null,
-                  `${typeLabel} • ειδοποίηση: ${leadLabel}`,
+                  new Date(item.targetDate).toLocaleDateString(dateLocale),
+                  d !== null ? (d >= 0 ? t('reminders.inDays', { n: d }) : t('reminders.passed')) : null,
+                  `${typeLabel} • ${t('reminders.notifyLabel', { lead: leadLabel })}`,
                 ]
                   .filter(Boolean)
                   .join(' • ')}

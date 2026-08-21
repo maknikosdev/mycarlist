@@ -6,15 +6,22 @@ import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { ScreenHeader, ListItem } from '../components/UI';
 import { ChipSelector } from '../components/FormField';
 import Card from '../components/Card';
-import { UNIT_SYSTEMS } from '../data/constants';
+import { getUnitSystems } from '../data/constants';
 import { exportAllData, importAllData, resetAllData } from '../utils/storage';
+
+const LANGUAGE_OPTIONS = [
+  { key: 'el', label: 'Ελληνικά' },
+  { key: 'en', label: 'English' },
+];
 
 export default function SettingsScreen({ navigation }) {
   const { colors, mode, toggleMode } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
   const { units, setUnits, reloadFromStorage } = useVehicles();
   const [busy, setBusy] = useState(false);
 
@@ -27,10 +34,10 @@ export default function SettingsScreen({ navigation }) {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(path, { mimeType: 'application/json' });
       } else {
-        Alert.alert('Αντίγραφο ασφαλείας', `Αποθηκεύτηκε στο: ${path}`);
+        Alert.alert(t('settings.backup'), path);
       }
     } catch (e) {
-      Alert.alert('Σφάλμα', 'Δεν ήταν δυνατή η δημιουργία αντιγράφου.');
+      Alert.alert(t('common.cancel'), t('settings.backupError'));
     }
     setBusy(false);
   };
@@ -41,38 +48,38 @@ export default function SettingsScreen({ navigation }) {
       if (result.canceled) return;
       const content = await FileSystem.readAsStringAsync(result.assets[0].uri);
       const data = JSON.parse(content);
-      Alert.alert('Επαναφορά δεδομένων', 'Θα αντικατασταθούν τα τρέχοντα δεδομένα σε αυτή τη συσκευή με όσα περιέχει το αρχείο. Συνέχεια;', [
-        { text: 'Άκυρο', style: 'cancel' },
+      Alert.alert(t('settings.restoreTitle'), t('settings.restoreMessage'), [
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Επαναφορά',
+          text: t('settings.restore'),
           style: 'destructive',
           onPress: async () => {
             setBusy(true);
             await importAllData(data);
             await reloadFromStorage();
             setBusy(false);
-            Alert.alert('Ολοκληρώθηκε', 'Τα δεδομένα σου επαναφέρθηκαν.');
+            Alert.alert(t('settings.done'), t('settings.dataRestored'));
           },
         },
       ]);
     } catch (e) {
-      Alert.alert('Σφάλμα', 'Το αρχείο δεν είναι έγκυρο αντίγραφο ασφαλείας.');
+      Alert.alert(t('settings.title'), t('settings.restoreError'));
     }
   };
 
   const resetData = () => {
     Alert.alert(
-      'Επαναφορά εργοστασιακών',
-      'Θα διαγραφούν ΟΛΑ τα δεδομένα σου μόνιμα (οχήματα, καύσιμα, service κ.λπ.). Η ενέργεια δεν αναιρείται.',
+      t('settings.resetTitle'),
+      t('settings.resetMessage'),
       [
-        { text: 'Άκυρο', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Διαγραφή όλων',
+          text: t('settings.resetConfirm'),
           style: 'destructive',
           onPress: async () => {
             await resetAllData();
             await reloadFromStorage();
-            Alert.alert('Ολοκληρώθηκε', 'Όλα τα δεδομένα διαγράφηκαν.');
+            Alert.alert(t('settings.done'), t('settings.allDataDeleted'));
           },
         },
       ]
@@ -82,14 +89,14 @@ export default function SettingsScreen({ navigation }) {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader title="Ρυθμίσεις" />
+        <ScreenHeader title={t('settings.title')} />
 
         <Card>
           <View style={styles.themeRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Ionicons name={mode === 'dark' ? 'moon' : 'sunny'} size={20} color={colors.primary} style={{ marginRight: 10 }} />
               <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>
-                {mode === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                {mode === 'dark' ? t('settings.darkMode') : t('settings.lightMode')}
               </Text>
             </View>
             <Switch value={mode === 'dark'} onValueChange={toggleMode} trackColor={{ true: colors.primary }} />
@@ -97,41 +104,37 @@ export default function SettingsScreen({ navigation }) {
         </Card>
 
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Μονάδες μέτρησης</Text>
-          <ChipSelector options={UNIT_SYSTEMS} value={units} onChange={setUnits} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.language')}</Text>
+          <ChipSelector options={LANGUAGE_OPTIONS} value={language} onChange={setLanguage} />
         </Card>
 
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Δεδομένα & μεταφορά σε άλλη συσκευή</Text>
-          <Text style={[styles.helperText, { color: colors.textMuted }]}>
-            Η εφαρμογή είναι εντελώς offline — όλα τα δεδομένα σου μένουν μόνο σε αυτή τη
-            συσκευή. Για να τα μεταφέρεις σε άλλο κινητό/tablet, φτιάξε ένα αντίγραφο
-            ασφαλείας εδώ και κάνε "Επαναφορά" στη νέα συσκευή.
-          </Text>
-          <ListItem icon="cloud-upload-outline" title="Δημιουργία αντιγράφου ασφαλείας (.json)" subtitle="Το στέλνεις όπου θέλεις — email, Drive, κ.λπ." onPress={backup} />
-          <ListItem icon="cloud-download-outline" title="Επαναφορά από αντίγραφο" subtitle="Επίλεξε το .json αρχείο που είχες φτιάξει" onPress={restore} />
-          <ListItem icon="trash-outline" iconColor={colors.danger} title="Επαναφορά δεδομένων (διαγραφή όλων)" onPress={resetData} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.units')}</Text>
+          <ChipSelector options={getUnitSystems(t)} value={units} onChange={setUnits} />
         </Card>
 
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Ειδοποιήσεις & Βοήθεια</Text>
-          <ListItem icon="alarm-outline" title="Οι υπενθυμίσεις μου" subtitle="Πρόσθεσε δικές σου ειδοποιήσεις" onPress={() => navigation.navigate('DashboardTab', { screen: 'Reminders' })} />
-          <ListItem icon="notifications-outline" title="Κέντρο ειδοποιήσεων" onPress={() => navigation.navigate('DashboardTab', { screen: 'Notifications' })} />
-          <ListItem icon="help-circle-outline" title="Πώς λειτουργεί το MyCarList;" onPress={() => navigation.navigate('DashboardTab', { screen: 'Help' })} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.dataSection')}</Text>
+          <Text style={[styles.helperText, { color: colors.textMuted }]}>{t('settings.dataHelper')}</Text>
+          <ListItem icon="cloud-upload-outline" title={t('settings.backup')} subtitle={t('settings.backupSubtitle')} onPress={backup} />
+          <ListItem icon="cloud-download-outline" title={t('settings.restore')} subtitle={t('settings.restoreSubtitle')} onPress={restore} />
+          <ListItem icon="trash-outline" iconColor={colors.danger} title={t('settings.reset')} onPress={resetData} />
         </Card>
 
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Πληροφορίες</Text>
-          <ListItem icon="information-circle-outline" title="Έκδοση εφαρμογής" subtitle="MyCarList 1.0.0" />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.notificationsSection')}</Text>
+          <ListItem icon="alarm-outline" title={t('settings.myReminders')} subtitle={t('settings.myRemindersSubtitle')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Reminders' })} />
+          <ListItem icon="notifications-outline" title={t('settings.notificationCenter')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Notifications' })} />
+          <ListItem icon="help-circle-outline" title={t('settings.help')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Help' })} />
+        </Card>
+
+        <Card>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.infoSection')}</Text>
+          <ListItem icon="information-circle-outline" title={t('settings.appVersion')} subtitle="MyCarList 1.0.0" />
           <ListItem
             icon="shield-outline"
-            title="Πολιτική απορρήτου"
-            onPress={() =>
-              Alert.alert(
-                'Πολιτική Απορρήτου',
-                'Το MyCarList είναι εντελώς offline. Όλα τα δεδομένα σου αποθηκεύονται μόνο σε αυτή τη συσκευή και δεν αποστέλλονται πουθενά. Η μόνη μεταφορά δεδομένων γίνεται όταν εσύ ο ίδιος φτιάξεις ή επαναφέρεις ένα αρχείο αντιγράφου ασφαλείας.'
-              )
-            }
+            title={t('settings.privacyPolicy')}
+            onPress={() => Alert.alert(t('settings.privacyPolicy'), t('settings.privacyPolicyText'))}
           />
         </Card>
       </ScrollView>

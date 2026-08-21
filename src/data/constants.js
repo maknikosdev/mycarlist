@@ -1,30 +1,43 @@
-export const VEHICLE_TYPES = [
-  { key: 'car', label: 'Αυτοκίνητο', icon: 'car-sport' },
-  { key: 'moto', label: 'Μηχανή', icon: 'bicycle' },
-];
+// Όλες οι λίστες επιλογών είναι συναρτήσεις που παίρνουν το t() του τρέχοντος
+// LanguageContext και επιστρέφουν τις μεταφρασμένες επιλογές — έτσι
+// ανανεώνονται αυτόματα όταν ο χρήστης αλλάζει γλώσσα.
 
-export const FUEL_TYPES = [
-  { key: 'petrol', label: 'Βενζίνη' },
-  { key: 'diesel', label: 'Diesel' },
-  { key: 'lpg', label: 'LPG' },
-  { key: 'cng', label: 'CNG' },
-  { key: 'electric', label: 'Ηλεκτρικό' },
-];
+export function getVehicleTypes(t) {
+  return [
+    { key: 'car', label: t('vehicleTypes.car'), icon: 'car-sport' },
+    { key: 'moto', label: t('vehicleTypes.moto'), icon: 'bicycle' },
+  ];
+}
+
+export function getFuelTypes(t) {
+  return [
+    { key: 'petrol', label: t('fuelTypes.petrol') },
+    { key: 'diesel', label: t('fuelTypes.diesel') },
+    { key: 'lpg', label: t('fuelTypes.lpg') },
+    { key: 'cng', label: t('fuelTypes.cng') },
+    { key: 'electric', label: t('fuelTypes.electric') },
+  ];
+}
 
 export const PETROL_QUALITIES = ['95', '98', '100'];
-export const DIESEL_QUALITIES = ['Απλό', 'Premium'];
+export function getDieselQualities(t) {
+  return [t('fuel.dieselStandard'), 'Premium'];
+}
 
-// Θέσεις ελαστικών ανά τύπο οχήματος
-export const CAR_TIRE_POSITIONS = [
-  { key: 'set', label: 'Σετ (4 ελαστικά)' },
-  { key: 'front', label: 'Εμπρός' },
-  { key: 'rear', label: 'Πίσω' },
-];
+export function getCarTirePositions(t) {
+  return [
+    { key: 'set', label: t('tires.posSetCar') },
+    { key: 'front', label: t('tires.posFront') },
+    { key: 'rear', label: t('tires.posRear') },
+  ];
+}
 
-export const MOTO_TIRE_POSITIONS = [
-  { key: 'front', label: 'Εμπρός λάστιχο' },
-  { key: 'rear', label: 'Πίσω λάστιχο' },
-];
+export function getMotoTirePositions(t) {
+  return [
+    { key: 'front', label: t('tires.posFrontMoto') },
+    { key: 'rear', label: t('tires.posRearMoto') },
+  ];
+}
 
 export const REMINDER_OFFSETS = {
   kteo: [14, 7, 0],
@@ -33,35 +46,44 @@ export const REMINDER_OFFSETS = {
   tires: { months: 2, km: 2000 },
 };
 
-export const UNIT_SYSTEMS = [
-  { key: 'metric', label: 'Χιλιόμετρα / Λίτρα (km, L)' },
-  { key: 'imperial', label: 'Μίλια / Γαλόνια (mi, gal)' },
-];
+export function getUnitSystems(t) {
+  return [
+    { key: 'metric', label: t('unitSystems.metric') },
+    { key: 'imperial', label: t('unitSystems.imperial') },
+  ];
+}
 
-export const REMINDER_TYPES = [
-  { key: 'expiry', label: 'Λήξη' },
-  { key: 'check', label: 'Έλεγχος' },
-];
+export function getReminderTypes(t) {
+  return [
+    { key: 'expiry', label: t('reminderTypes.expiry') },
+    { key: 'check', label: t('reminderTypes.check') },
+  ];
+}
 
-export const LEAD_TIME_OPTIONS = [
-  { key: '7', label: '1 εβδομάδα' },
-  { key: '14', label: '2 εβδομάδες' },
-  { key: '30', label: '1 μήνας' },
-  { key: 'custom', label: 'Προσαρμοσμένο' },
-];
+export function getLeadTimeOptions(t) {
+  return [
+    { key: '7', label: t('leadTimes.week') },
+    { key: '14', label: t('leadTimes.twoWeeks') },
+    { key: '30', label: t('leadTimes.month') },
+    { key: 'custom', label: t('leadTimes.custom') },
+  ];
+}
 
-export const DOC_TYPES = [
-  { key: 'license', label: 'Άδεια κυκλοφορίας' },
-  { key: 'insurance', label: 'Ασφάλεια' },
-  { key: 'kteo', label: 'ΚΤΕΟ' },
-  { key: 'emissions', label: 'Κάρτα καυσαερίων' },
-  { key: 'tax', label: 'Τέλη κυκλοφορίας' },
-  { key: 'other', label: 'Άλλο' },
-];
+export function getDocTypes(t) {
+  return [
+    { key: 'license', label: t('docTypes.license') },
+    { key: 'insurance', label: t('docTypes.insurance') },
+    { key: 'kteo', label: t('docTypes.kteo') },
+    { key: 'emissions', label: t('docTypes.emissions') },
+    { key: 'tax', label: t('docTypes.tax') },
+    { key: 'other', label: t('docTypes.other') },
+  ];
+}
 
-// Πώς θέλει ο χρήστης να ειδοποιείται για τη λήξη ΚΤΕΟ/κάρτας καυσαερίων/ασφάλειας
-export const NOTIFY_MODE_OPTIONS = [
-  { key: 'auto', label: 'Αυτόματα (14, 7, 1 ημέρα πριν)' },
-  { key: 'custom', label: 'Προσαρμοσμένο' },
-  { key: 'none', label: 'Χωρίς ειδοποίηση' },
-];
+export function getNotifyModeOptions(t) {
+  return [
+    { key: 'auto', label: t('notifyModes.auto') },
+    { key: 'custom', label: t('notifyModes.custom') },
+    { key: 'none', label: t('notifyModes.none') },
+  ];
+}

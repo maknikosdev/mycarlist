@@ -3,11 +3,13 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, TextInput, Alert } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { ScreenHeader, IconButton, EmptyState } from '../components/UI';
 
 export default function PartsScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { activeVehicle, getParts, addPart, updatePart, removePart } = useVehicles();
   const parts = getParts(activeVehicle?.id);
   const [newPart, setNewPart] = useState('');
@@ -18,7 +20,7 @@ export default function PartsScreen({ navigation }) {
     const trimmed = newPart.trim();
     if (!trimmed) return;
     if (parts.includes(trimmed)) {
-      Alert.alert('Υπάρχει ήδη', 'Αυτό το ανταλλακτικό υπάρχει ήδη στη λίστα.');
+      Alert.alert(t('parts.alreadyExistsTitle'), t('parts.alreadyExistsMessage'));
       return;
     }
     addPart(activeVehicle.id, trimmed);
@@ -40,9 +42,9 @@ export default function PartsScreen({ navigation }) {
   };
 
   const confirmRemove = (name) => {
-    Alert.alert('Διαγραφή ανταλλακτικού', `Διαγραφή "${name}" από τη λίστα;`, [
-      { text: 'Άκυρο', style: 'cancel' },
-      { text: 'Διαγραφή', style: 'destructive', onPress: () => removePart(activeVehicle.id, name) },
+    Alert.alert(t('parts.deleteTitle'), t('parts.deleteMessage', { name }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => removePart(activeVehicle.id, name) },
     ]);
   };
 
@@ -50,7 +52,7 @@ export default function PartsScreen({ navigation }) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
         <View style={styles.container}>
-          <EmptyState icon="construct-outline" title="Πρόσθεσε πρώτα ένα όχημα" />
+          <EmptyState icon="construct-outline" title={t('common.addFirstVehicle')} />
         </View>
       </SafeAreaView>
     );
@@ -60,15 +62,15 @@ export default function PartsScreen({ navigation }) {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={styles.container}>
         <ScreenHeader
-          title="Ανταλλακτικά"
-          subtitle={`Προσαρμοσμένη λίστα για ${activeVehicle.type === 'moto' ? 'τη μηχανή' : 'το αυτοκίνητο'}`}
+          title={t('parts.title')}
+          subtitle={activeVehicle.type === 'moto' ? t('parts.subtitleMoto') : t('parts.subtitleCar')}
           right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
         />
 
         <View style={[styles.addRow, { backgroundColor: colors.surfaceVariant, borderColor: colors.border }]}>
           <TextInput
             style={[styles.addInput, { color: colors.text }]}
-            placeholder="Νέο ανταλλακτικό..."
+            placeholder={t('parts.newPartPh')}
             placeholderTextColor={colors.textMuted}
             value={newPart}
             onChangeText={setNewPart}
@@ -84,7 +86,7 @@ export default function PartsScreen({ navigation }) {
           data={parts}
           keyExtractor={(item) => item}
           contentContainerStyle={{ paddingBottom: 30 }}
-          ListEmptyComponent={<EmptyState icon="construct-outline" title="Η λίστα είναι κενή" />}
+          ListEmptyComponent={<EmptyState icon="construct-outline" title={t('parts.emptyTitle')} />}
           renderItem={({ item }) => (
             <View style={[styles.partRow, { borderBottomColor: colors.border }]}>
               {editingName === item ? (

@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { TextField, ChipSelector } from '../components/FormField';
 import { PrimaryButton, ScreenHeader, IconButton } from '../components/UI';
-import { DOC_TYPES } from '../data/constants';
+import { getDocTypes } from '../data/constants';
 
 export default function DocumentFormScreen({ navigation, route }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { activeVehicle, documentEntries, documentCrud } = useVehicles();
   const docId = route.params?.docId;
   const existing = documentEntries.find((d) => d.id === docId);
@@ -29,9 +31,9 @@ export default function DocumentFormScreen({ navigation, route }) {
   };
 
   const remove = () => {
-    Alert.alert('Διαγραφή εγγράφου', 'Διαγραφή αυτής της καταχώρησης;', [
-      { text: 'Άκυρο', style: 'cancel' },
-      { text: 'Διαγραφή', style: 'destructive', onPress: () => { documentCrud.remove(existing.id); navigation.goBack(); } },
+    Alert.alert(t('documents.deleteDocument'), t('documents.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => { documentCrud.remove(existing.id); navigation.goBack(); } },
     ]);
   };
 
@@ -39,23 +41,23 @@ export default function DocumentFormScreen({ navigation, route }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
         <ScreenHeader
-          title={existing ? 'Επεξεργασία εγγράφου' : 'Νέο έγγραφο'}
-          subtitle="Χειροκίνητη καταχώρηση — χωρίς αρχεία/φωτογραφίες"
+          title={existing ? t('documents.editTitle') : t('documents.newTitle')}
+          subtitle={t('documents.manualEntry')}
           right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
         />
 
-        <ChipSelector label="Κατηγορία" options={DOC_TYPES} value={type} onChange={setType} />
-        <TextField label="Τίτλος" value={title} onChangeText={setTitle} placeholder="π.χ. Άδεια κυκλοφορίας" />
-        <TextField label="Αριθμός / Κωδικός" value={number} onChangeText={setNumber} placeholder="π.χ. αριθμός συμβολαίου, αριθμός άδειας..." />
-        <TextField label="Εκδούσα αρχή / Πάροχος" value={issuer} onChangeText={setIssuer} placeholder="π.χ. Υπηρεσία Μεταφορών, ασφαλιστική εταιρεία..." />
-        <TextField label="Ημερομηνία έκδοσης" value={issueDate} onChangeText={setIssueDate} placeholder="YYYY-MM-DD" />
-        <TextField label="Ημερομηνία λήξης" value={expiryDate} onChangeText={setExpiryDate} placeholder="YYYY-MM-DD" />
-        <TextField label="Σημειώσεις" value={notes} onChangeText={setNotes} multiline placeholder="Προαιρετικά..." />
+        <ChipSelector label={t('documents.category')} options={getDocTypes(t)} value={type} onChange={setType} />
+        <TextField label={t('documents.title_')} value={title} onChangeText={setTitle} placeholder={t('documents.titlePh')} />
+        <TextField label={t('documents.number')} value={number} onChangeText={setNumber} placeholder={t('documents.numberPh')} />
+        <TextField label={t('documents.issuer')} value={issuer} onChangeText={setIssuer} placeholder={t('documents.issuerPh')} />
+        <TextField label={t('expiryShared.issueDate')} value={issueDate} onChangeText={setIssueDate} placeholder="YYYY-MM-DD" />
+        <TextField label={t('expiryShared.expiryDate')} value={expiryDate} onChangeText={setExpiryDate} placeholder="YYYY-MM-DD" />
+        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
 
-        <PrimaryButton title={existing ? 'Αποθήκευση' : 'Προσθήκη'} icon="checkmark" onPress={save} />
+        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
         {existing ? (
           <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή εγγράφου</Text>
+            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('documents.deleteDocument')}</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

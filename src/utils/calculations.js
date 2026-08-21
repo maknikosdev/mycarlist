@@ -24,6 +24,13 @@ export function sortByDateDesc(entries, dateField = 'date') {
 
 // Μέση κατανάλωση (L/100km) με βάση διαδοχικά fuel-up "γεμάτα ρεζερβουάρ" -
 // απλοποιημένη προσέγγιση: σύνολο λίτρων / σύνολο km διαδρομής.
+// Μέση κατανάλωση (L/100km) βάσει "συνολικά λίτρα που αγοράστηκαν / συνολικά
+// km που διανύθηκαν" σε όλη την καταγεγραμμένη περίοδο. Δεν χρειάζεται να
+// υποθέσουμε ότι κάθε ανεφοδιασμός ήταν πλήρες γέμισμα ρεζερβουάρ (σε
+// αντίθεση με τη «fill-to-full» μέθοδο) — απλά αθροίζει ό,τι καύσιμο
+// αγοράστηκε στο διάστημα και το συγκρίνει με τα km που διανύθηκαν. Αυτό
+// συγκλίνει σε ρεαλιστική τιμή όσο πιο πολλά δεδομένα υπάρχουν, ανεξάρτητα
+// από το αν κάθε γέμισμα ήταν ολόκληρο ή μερικό.
 export function averageConsumption(fuelEntries) {
   const valid = fuelEntries.filter((e) => e.mileage && (e.liters || e.totalLiters));
   const sorted = sortByDateAsc(valid, 'date');
@@ -31,9 +38,7 @@ export function averageConsumption(fuelEntries) {
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
   const kmDriven = Number(last.mileage) - Number(first.mileage);
-  const totalLiters = sorted
-    .slice(1)
-    .reduce((sum, e) => sum + Number(e.liters || 0), 0);
+  const totalLiters = sorted.reduce((sum, e) => sum + Number(e.liters || e.totalLiters || 0), 0);
   if (kmDriven <= 0 || totalLiters <= 0) return null;
   return (totalLiters / kmDriven) * 100;
 }

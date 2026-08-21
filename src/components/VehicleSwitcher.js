@@ -2,10 +2,12 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 
 export default function VehicleSwitcher({ onAddPress }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { vehicles, activeVehicleId, setActiveVehicleId, maxVehicles } = useVehicles();
 
   return (
@@ -34,7 +36,7 @@ export default function VehicleSwitcher({ onAddPress }) {
               style={{ color: active ? colors.onPrimary : colors.text, fontWeight: '700', fontSize: 13 }}
               numberOfLines={1}
             >
-              {v.brand || (v.type === 'moto' ? 'Μηχανή' : 'Αυτοκίνητο')} {v.model || ''}
+              {v.brand || (v.type === 'moto' ? t('vehicleTypes.moto') : t('vehicleTypes.car'))} {v.model || ''}
             </Text>
           </TouchableOpacity>
         );

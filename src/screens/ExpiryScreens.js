@@ -2,32 +2,36 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { TextField, ChipSelector } from '../components/FormField';
 import { PrimaryButton, ScreenHeader, IconButton, EmptyState, ListItem } from '../components/UI';
 import { sortByDateDesc, expiryStatus, toNumber } from '../utils/calculations';
-import { NOTIFY_MODE_OPTIONS, LEAD_TIME_OPTIONS } from '../data/constants';
+import { getNotifyModeOptions, getLeadTimeOptions } from '../data/constants';
 import { scheduleExpiryNotifications, cancelExpiryNotifications } from '../utils/notifications';
 
-function useKindConfig(kind) {
+function useKindConfig(kind, t) {
   const ctx = useVehicles();
   if (kind === 'emissions') {
-    return { entries: ctx.emissionsEntries, crud: ctx.emissionsCrud, title: 'Κάρτα Καυσαερίων', icon: 'cloud-outline' };
+    return { entries: ctx.emissionsEntries, crud: ctx.emissionsCrud, title: t('emissions.title'), icon: 'cloud-outline' };
   }
-  return { entries: ctx.kteoEntries, crud: ctx.kteoCrud, title: 'ΚΤΕΟ', icon: 'checkmark-done-circle-outline' };
+  return { entries: ctx.kteoEntries, crud: ctx.kteoCrud, title: t('kteo.title'), icon: 'checkmark-done-circle-outline' };
 }
 
 export function ExpiryListScreen({ navigation, route }) {
   const kind = route.params?.kind || 'kteo';
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, byVehicle } = useVehicles();
-  const { entries, title, icon } = useKindConfig(kind);
+  const { entries, title, icon } = useKindConfig(kind, t);
   const list = useMemo(() => sortByDateDesc(byVehicle(entries), 'expiry'), [entries, activeVehicle]);
+  const emptyTitle = kind === 'emissions' ? t('emissions.emptyTitle') : t('kteo.emptyTitle');
 
   if (!activeVehicle) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-        <View style={styles.container}><EmptyState icon={icon} title="Πρόσθεσε πρώτα ένα όχημα" /></View>
+        <View style={styles.container}><EmptyState icon={icon} title={t('common.addFirstVehicle')} /></View>
       </SafeAreaView>
     );
   }
@@ -43,7 +47,7 @@ export function ExpiryListScreen({ navigation, route }) {
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingBottom: 30 }}
-          ListEmptyComponent={<EmptyState icon={icon} title={`Δεν υπάρχουν καταχωρήσεις ${title}`} />}
+          ListEmptyComponent={<EmptyState icon={icon} title={emptyTitle} />}
           renderItem={({ item }) => (
             <ListItem
               icon={icon}
@@ -52,9 +56,9 @@ export function ExpiryListScreen({ navigation, route }) {
                   ? { ok: colors.success, soon: colors.warning, urgent: colors.danger, expired: colors.danger, none: colors.primary }[expiryStatus(item.expiry)]
                   : colors.primary
               }
-              title={item.expiry ? `Λήξη: ${new Date(item.expiry).toLocaleDateString('el-GR')}` : 'Χωρίς ημερομηνία λήξης'}
+              title={item.expiry ? `${t('expiryShared.expiryLabel')}: ${new Date(item.expiry).toLocaleDateString(dateLocale)}` : t('expiryShared.noExpiryDate')}
               subtitle={[
-                item.date ? `Έκδοση: ${new Date(item.date).toLocaleDateString('el-GR')}` : null,
+                item.date ? `${t('expiryShared.issueLabel')}: ${new Date(item.date).toLocaleDateString(dateLocale)}` : null,
                 item.cost ? `${Number(item.cost).toFixed(2)} €` : null,
               ].filter(Boolean).join(' • ')}
               onPress={() => navigation.navigate('ExpiryForm', { kind, entryId: item.id })}
@@ -70,12 +74,14 @@ export function ExpiryFormScreen({ navigation, route }) {
   const kind = route.params?.kind || 'kteo';
   const entryId = route.params?.entryId;
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { activeVehicle } = useVehicles();
-  const { entries, crud, title } = useKindConfig(kind);
+  const { entries, crud, title } = useKindConfig(kind, t);
   const existing = entries.find((e) => e.id === entryId);
+  const leadTimeOptions = getLeadTimeOptions(t);
 
   const initialLeadKey = existing?.notifyLeadDays
-    ? LEAD_TIME_OPTIONS.some((o) => o.key === String(existing.notifyLeadDays))
+    ? leadTimeOptions.some((o) => o.key === String(existing.notifyLeadDays))
       ? String(existing.notifyLeadDays)
       : 'custom'
     : '7';
@@ -113,29 +119,32 @@ export function ExpiryFormScreen({ navigation, route }) {
     navigation.goBack();
   };
 
+  const newTitle = kind === 'emissions' ? t('emissions.newTitle') : t('kteo.newTitle');
+  const editTitle = kind === 'emissions' ? t('emissions.editTitle') : t('kteo.editTitle');
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.formContainer}>
-        <ScreenHeader title={existing ? `Επεξεργασία ${title}` : `Νέα καταχώρηση ${title}`} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
-        <TextField label="Ημερομηνία έκδοσης" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-        <TextField label="Ημερομηνία λήξης" value={expiry} onChangeText={setExpiry} placeholder="YYYY-MM-DD" />
-        <TextField label="Κόστος (€)" value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
+        <ScreenHeader title={existing ? editTitle : newTitle} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
+        <TextField label={t('expiryShared.issueDate')} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+        <TextField label={t('expiryShared.expiryDate')} value={expiry} onChangeText={setExpiry} placeholder="YYYY-MM-DD" />
+        <TextField label={t('common.cost')} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
 
-        <ChipSelector label="Ειδοποίηση λήξης" options={NOTIFY_MODE_OPTIONS} value={notifyMode} onChange={setNotifyMode} />
+        <ChipSelector label={t('expiryShared.notifyMode')} options={getNotifyModeOptions(t)} value={notifyMode} onChange={setNotifyMode} />
         {notifyMode === 'custom' ? (
           <>
-            <ChipSelector label="Ειδοποίηση πριν από" options={LEAD_TIME_OPTIONS} value={leadTimeKey} onChange={setLeadTimeKey} />
+            <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
             {leadTimeKey === 'custom' ? (
-              <TextField label="Ημέρες πριν" value={customDays} onChangeText={setCustomDays} keyboardType="number-pad" placeholder="π.χ. 3" />
+              <TextField label={t('expiryShared.daysBefore')} value={customDays} onChangeText={setCustomDays} keyboardType="number-pad" placeholder={t('expiryShared.daysBeforePh')} />
             ) : null}
           </>
         ) : null}
 
-        <TextField label="Παρατηρήσεις" value={notes} onChangeText={setNotes} multiline placeholder="Προαιρετικά..." />
-        <PrimaryButton title={existing ? 'Αποθήκευση' : 'Προσθήκη'} icon="checkmark" onPress={save} />
+        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
+        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
         {existing ? (
           <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή καταχώρησης</Text>
+            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('expiryShared.deleteEntry')}</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

@@ -2,21 +2,25 @@ import React, { useMemo } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { sortByDateDesc, expiryStatus } from '../utils/calculations';
 import { ScreenHeader, EmptyState, ListItem, IconButton } from '../components/UI';
-import { DOC_TYPES } from '../data/constants';
+import { getDocTypes } from '../data/constants';
 
 export default function DocumentsScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, byVehicle, documentEntries } = useVehicles();
   const list = useMemo(() => sortByDateDesc(byVehicle(documentEntries), 'issueDate'), [documentEntries, activeVehicle]);
+  const docTypes = getDocTypes(t);
 
   if (!activeVehicle) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
         <View style={styles.container}>
-          <EmptyState icon="document-text-outline" title="Πρόσθεσε πρώτα ένα όχημα" />
+          <EmptyState icon="document-text-outline" title={t('common.addFirstVehicle')} />
         </View>
       </SafeAreaView>
     );
@@ -26,8 +30,8 @@ export default function DocumentsScreen({ navigation }) {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={styles.container}>
         <ScreenHeader
-          title="Έγγραφα"
-          subtitle="Βασικά στοιχεία, χωρίς αρχεία"
+          title={t('documents.title')}
+          subtitle={t('documents.subtitle')}
           right={<IconButton icon="add-circle" size={30} onPress={() => navigation.navigate('DocumentForm')} />}
         />
         <FlatList
@@ -37,12 +41,12 @@ export default function DocumentsScreen({ navigation }) {
           ListEmptyComponent={
             <EmptyState
               icon="document-text-outline"
-              title="Δεν έχεις καταχωρήσει έγγραφα"
-              message='Πάτησε το "+" για να προσθέσεις χειροκίνητα βασικά στοιχεία (άδεια κυκλοφορίας, ασφάλεια, κ.λπ.).'
+              title={t('documents.emptyTitle')}
+              message={t('documents.emptyMessage')}
             />
           }
           renderItem={({ item }) => {
-            const typeLabel = DOC_TYPES.find((t) => t.key === item.type)?.label || 'Έγγραφο';
+            const typeLabel = docTypes.find((dt) => dt.key === item.type)?.label || t('documents.genericTitle');
             return (
               <ListItem
                 icon="document-text-outline"
@@ -54,8 +58,8 @@ export default function DocumentsScreen({ navigation }) {
                 title={item.title || typeLabel}
                 subtitle={[
                   typeLabel,
-                  item.number ? `Αρ. ${item.number}` : null,
-                  item.expiryDate ? `Λήξη: ${new Date(item.expiryDate).toLocaleDateString('el-GR')}` : null,
+                  item.number ? t('documents.numberPrefix', { number: item.number }) : null,
+                  item.expiryDate ? `${t('expiryShared.expiryLabel')}: ${new Date(item.expiryDate).toLocaleDateString(dateLocale)}` : null,
                 ]
                   .filter(Boolean)
                   .join(' • ')}

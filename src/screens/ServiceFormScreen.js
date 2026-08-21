@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View, Text, TouchableOpacity, Alert } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { TextField } from '../components/FormField';
 import { PrimaryButton, ScreenHeader, IconButton } from '../components/UI';
@@ -10,6 +11,7 @@ import { toNumber } from '../utils/calculations';
 
 export default function ServiceFormScreen({ navigation, route }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { activeVehicle, serviceEntries, serviceCrud, getParts } = useVehicles();
   const entryId = route.params?.entryId;
   const existing = serviceEntries.find((e) => e.id === entryId);
@@ -28,6 +30,12 @@ export default function ServiceFormScreen({ navigation, route }) {
   const togglePart = (name) => {
     setSelectedParts((prev) => (prev.includes(name) ? prev.filter((p) => p !== name) : [...prev, name]));
   };
+
+  const NEXT_MODE_OPTIONS = [
+    { key: 'none', label: t('common.none') },
+    { key: 'km', label: t('service.afterKm') },
+    { key: 'date', label: t('service.onDate') },
+  ];
 
   const save = () => {
     const payload = {
@@ -50,23 +58,23 @@ export default function ServiceFormScreen({ navigation, route }) {
   };
 
   const remove = () => {
-    Alert.alert('Διαγραφή', 'Διαγραφή αυτού του service;', [
-      { text: 'Άκυρο', style: 'cancel' },
-      { text: 'Διαγραφή', style: 'destructive', onPress: () => { serviceCrud.remove(existing.id); navigation.goBack(); } },
+    Alert.alert(t('common.delete'), t('service.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => { serviceCrud.remove(existing.id); navigation.goBack(); } },
     ]);
   };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader title={existing ? 'Επεξεργασία service' : 'Νέο service'} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
+        <ScreenHeader title={existing ? t('service.editTitle') : t('service.newTitle')} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
 
-        <TextField label="Ημερομηνία" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-        <TextField label="Χιλιόμετρα" value={mileage} onChangeText={setMileage} keyboardType="number-pad" placeholder="π.χ. 45230" />
-        <TextField label="Συνεργείο" value={garage} onChangeText={setGarage} placeholder="π.χ. Auto Service ΑΒΓ" />
-        <TextField label="Κόστος (€)" value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
+        <TextField label={t('common.date')} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+        <TextField label={t('vehicle.mileage')} value={mileage} onChangeText={setMileage} keyboardType="number-pad" placeholder={t('service.mileagePh')} />
+        <TextField label={t('service.garage')} value={garage} onChangeText={setGarage} placeholder={t('service.garagePh')} />
+        <TextField label={t('common.cost')} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
 
-        <Text style={[styles.label, { color: colors.textMuted }]}>Ανταλλακτικά που χρησιμοποιήθηκαν</Text>
+        <Text style={[styles.label, { color: colors.textMuted }]}>{t('service.partsUsed')}</Text>
         <View style={styles.partsWrap}>
           {availableParts.map((p) => {
             const active = selectedParts.includes(p);
@@ -86,17 +94,13 @@ export default function ServiceFormScreen({ navigation, route }) {
           })}
           <TouchableOpacity onPress={() => navigation.navigate('Parts')} style={[styles.partChip, { borderColor: colors.primary, borderStyle: 'dashed' }]}>
             <Ionicons name="add" size={14} color={colors.primary} style={{ marginRight: 4 }} />
-            <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>Διαχείριση λίστας</Text>
+            <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>{t('service.manageList')}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={[styles.label, { color: colors.textMuted, marginTop: 10 }]}>Επόμενο service</Text>
+        <Text style={[styles.label, { color: colors.textMuted, marginTop: 10 }]}>{t('service.nextService')}</Text>
         <View style={styles.row}>
-          {[
-            { key: 'none', label: 'Χωρίς' },
-            { key: 'km', label: 'Μετά από km' },
-            { key: 'date', label: 'Σε ημερομηνία' },
-          ].map((opt) => (
+          {NEXT_MODE_OPTIONS.map((opt) => (
             <TouchableOpacity
               key={opt.key}
               onPress={() => setNextMode(opt.key)}
@@ -110,18 +114,18 @@ export default function ServiceFormScreen({ navigation, route }) {
           ))}
         </View>
         {nextMode === 'km' ? (
-          <TextField label="Επόμενο service σε (km)" value={nextKm} onChangeText={setNextKm} keyboardType="number-pad" placeholder="π.χ. 10000" />
+          <TextField label={t('service.nextServiceKm')} value={nextKm} onChangeText={setNextKm} keyboardType="number-pad" placeholder={t('service.nextServiceKmPh')} />
         ) : null}
         {nextMode === 'date' ? (
-          <TextField label="Επόμενο service στις" value={nextDate} onChangeText={setNextDate} placeholder="YYYY-MM-DD" />
+          <TextField label={t('service.nextServiceDate')} value={nextDate} onChangeText={setNextDate} placeholder="YYYY-MM-DD" />
         ) : null}
 
-        <TextField label="Σημειώσεις" value={notes} onChangeText={setNotes} multiline placeholder="Προαιρετικά..." />
+        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
 
-        <PrimaryButton title={existing ? 'Αποθήκευση' : 'Προσθήκη'} icon="checkmark" onPress={save} />
+        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
         {existing ? (
           <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>Διαγραφή service</Text>
+            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('service.deleteService')}</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

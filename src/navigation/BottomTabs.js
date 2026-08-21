@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import DashboardStack from './DashboardStack';
 import FuelStack from './FuelStack';
 import ServiceStack from './ServiceStack';
@@ -39,16 +40,17 @@ const TAB_ICONS = {
   SettingsTab: { active: 'settings', inactive: 'settings-outline' },
 };
 
-const TAB_LABELS = {
-  DashboardTab: 'Dashboard',
-  FuelTab: 'Fuel',
-  ServiceTab: 'Service',
-  StatisticsTab: 'Statistics',
-  SettingsTab: 'Settings',
+const TAB_KEY = {
+  DashboardTab: 'nav.dashboard',
+  FuelTab: 'nav.fuel',
+  ServiceTab: 'nav.service',
+  StatisticsTab: 'nav.statistics',
+  SettingsTab: 'nav.settings',
 };
 
 export default function BottomTabs() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
 
   // Χρησιμοποιούμε το πραγματικό safe-area inset της συσκευής (gesture bar ή
@@ -70,7 +72,7 @@ export default function BottomTabs() {
           paddingBottom: bottomInset,
           paddingTop: 8,
         },
-        tabBarLabel: TAB_LABELS[route.name],
+        tabBarLabel: t(TAB_KEY[route.name]),
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         tabBarIcon: ({ focused, color, size }) => (
           <Ionicons name={focused ? TAB_ICONS[route.name].active : TAB_ICONS[route.name].inactive} size={size} color={color} />

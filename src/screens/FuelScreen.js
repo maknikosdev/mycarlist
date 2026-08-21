@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useVehicles } from '../context/VehicleContext';
 import { sortByDateDesc, averageConsumption, costPerKm } from '../utils/calculations';
 import { ScreenHeader, EmptyState, ListItem, IconButton } from '../components/UI';
@@ -11,6 +12,8 @@ import VehicleSwitcher from '../components/VehicleSwitcher';
 
 export default function FuelScreen({ navigation }) {
   const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, byVehicle, fuelEntries } = useVehicles();
   const entries = useMemo(() => sortByDateDesc(byVehicle(fuelEntries)), [fuelEntries, activeVehicle]);
   const isElectric = activeVehicle?.fuelType === 'electric';
@@ -22,7 +25,7 @@ export default function FuelScreen({ navigation }) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
         <View style={styles.container}>
-          <EmptyState icon="water-outline" title="Πρόσθεσε πρώτα ένα όχημα" />
+          <EmptyState icon="water-outline" title={t('common.addFirstVehicle')} />
         </View>
       </SafeAreaView>
     );
@@ -32,7 +35,7 @@ export default function FuelScreen({ navigation }) {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={styles.container}>
         <ScreenHeader
-          title="Καύσιμα"
+          title={t('fuel.title')}
           right={<IconButton icon="add-circle" size={30} onPress={() => navigation.navigate('FuelForm')} />}
         />
         <VehicleSwitcher onAddPress={() => navigation.navigate('VehicleForm')} />
@@ -41,7 +44,7 @@ export default function FuelScreen({ navigation }) {
           <Card>
             <StatRow
               icon="speedometer-outline"
-              label={isElectric ? 'Μέση κατανάλωση' : 'Μέση κατανάλωση'}
+              label={t('fuel.avgConsumption')}
               value={
                 isElectric
                   ? null
@@ -52,7 +55,7 @@ export default function FuelScreen({ navigation }) {
             />
             <StatRow
               icon="cash-outline"
-              label="Κόστος ανά km"
+              label={t('fuel.costPerKm')}
               value={avgCostKm !== null ? `${avgCostKm.toFixed(3)} €/km` : null}
             />
           </Card>
@@ -65,18 +68,18 @@ export default function FuelScreen({ navigation }) {
           ListEmptyComponent={
             <EmptyState
               icon="water-outline"
-              title="Δεν υπάρχουν ανεφοδιασμοί"
-              message="Πρόσθεσε τον πρώτο ανεφοδιασμό σου."
+              title={t('fuel.emptyTitle')}
+              message={t('fuel.emptyMessage')}
             />
           }
           renderItem={({ item }) => (
             <ListItem
               icon={item.fuelType === 'electric' ? 'flash-outline' : 'water-outline'}
-              title={`${item.totalCost ? Number(item.totalCost).toFixed(2) + ' €' : 'Ανεφοδιασμός'}`}
+              title={`${item.totalCost ? Number(item.totalCost).toFixed(2) + ' €' : t('fuel.station_')}`}
               subtitle={[
-                item.date ? new Date(item.date).toLocaleDateString('el-GR') : null,
+                item.date ? new Date(item.date).toLocaleDateString(dateLocale) : null,
                 item.station,
-                item.mileage ? `${Number(item.mileage).toLocaleString('el-GR')} km` : null,
+                item.mileage ? `${Number(item.mileage).toLocaleString(dateLocale)} km` : null,
               ]
                 .filter(Boolean)
                 .join(' • ')}
