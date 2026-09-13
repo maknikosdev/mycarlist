@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Switch, Alert } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Switch, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -13,6 +13,7 @@ import { ChipSelector } from '../components/FormField';
 import Card from '../components/Card';
 import { getUnitSystems } from '../data/constants';
 import { exportAllData, importAllData, resetAllData } from '../utils/storage';
+import { openBatteryOptimizationSettings } from '../utils/notifications';
 
 const LANGUAGE_OPTIONS = [
   { key: 'el', label: 'Ελληνικά' },
@@ -64,6 +65,13 @@ export default function SettingsScreen({ navigation }) {
       ]);
     } catch (e) {
       Alert.alert(t('settings.title'), t('settings.restoreError'));
+    }
+  };
+
+  const fixBatteryOptimization = async () => {
+    const ok = await openBatteryOptimizationSettings();
+    if (!ok) {
+      Alert.alert(t('settings.batteryOptimization'), t('settings.batteryOptimizationError'));
     }
   };
 
@@ -125,6 +133,14 @@ export default function SettingsScreen({ navigation }) {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.notificationsSection')}</Text>
           <ListItem icon="alarm-outline" title={t('settings.myReminders')} subtitle={t('settings.myRemindersSubtitle')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Reminders' })} />
           <ListItem icon="notifications-outline" title={t('settings.notificationCenter')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Notifications' })} />
+          {Platform.OS === 'android' && (
+            <ListItem
+              icon="battery-charging-outline"
+              title={t('settings.batteryOptimization')}
+              subtitle={t('settings.batteryOptimizationSubtitle')}
+              onPress={fixBatteryOptimization}
+            />
+          )}
           <ListItem icon="help-circle-outline" title={t('settings.help')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Help' })} />
         </Card>
 

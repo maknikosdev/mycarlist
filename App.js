@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
-import React, { useCallback } from 'react';
-import { View, Image, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Image, StyleSheet, Dimensions } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -19,14 +19,26 @@ import BottomTabs from './src/navigation/BottomTabs';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const SPLASH_BG = '#FFFFFF';
+const MIN_SPLASH_DURATION_MS = 1000; // ελάχιστος χρόνος εμφάνισης του splash
+
+// Το logo καταλαμβάνει το 85% του πλάτους της οθόνης, χωρίς να κόβεται ποτέ
+// (resizeMode="contain"), σε αντίθεση με το native splash που το περιορίζει
+// μέσα σε κύκλο.
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const LOGO_SIZE = SCREEN_WIDTH * 0.85;
 
 function CustomSplash() {
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: SPLASH_BG }]}>
+    <View
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: SPLASH_BG, alignItems: 'center', justifyContent: 'center' },
+      ]}
+    >
       <Image
         source={require('./assets/splash.png')}
-        style={StyleSheet.absoluteFill}
-        resizeMode="cover"
+        style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
+        resizeMode="contain"
       />
     </View>
   );
@@ -34,7 +46,14 @@ function CustomSplash() {
 
 function AppContent() {
   const { ready } = useVehicles();
-  if (!ready) return <CustomSplash />;
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMinTimeElapsed(true), MIN_SPLASH_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!ready || !minTimeElapsed) return <CustomSplash />;
   return <BottomTabs />;
 }
 

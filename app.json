@@ -18,8 +18,11 @@
       "package": "com.autovault.app",
       "permissions": [
         "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE"
-      ]
+      ],
+      "runtimeVersion": "1.0.0"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -52,6 +55,23 @@
         }
       ],
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "72cb9a5f-6257-47c2-a99a-8fc9b3154109"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/72cb9a5f-6257-47c2-a99a-8fc9b3154109"
+    },
+    "ios": {
+      "runtimeVersion": {
+        "policy": "appVersion"
+      },
+      "bundleIdentifier": "com.autovault.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
   }
 }

@@ -1,5 +1,9 @@
 import * as Notifications from 'expo-notifications';
+import * as IntentLauncher from 'expo-intent-launcher';
 import { Platform } from 'react-native';
+
+// Πρέπει να ταιριάζει με android.package στο app.json
+const ANDROID_PACKAGE_NAME = 'com.autovault.app';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -26,6 +30,45 @@ export async function ensureNotificationPermission() {
 }
 
 // ---------------------------------------------------------------------------
+// Σε αρκετές συσκευές Android (κυρίως Xiaomi/MIUI, Huawei, OPPO, Samsung)
+// υπάρχουν επιθετικές ρυθμίσεις εξοικονόμησης μπαταρίας που "σκοτώνουν"
+// προγραμματισμένες ειδοποιήσεις εφαρμογών σε background, ανεξάρτητα από το
+// πόσο σωστά είναι προγραμματισμένες. Η openBatteryOptimizationSettings()
+// οδηγεί τον χρήστη απευθείας στη σχετική ρύθμιση, με σειρά fallback από το
+// πιο συγκεκριμένο (απευθείας αίτημα εξαίρεσης) στο πιο γενικό (σελίδα
+// στοιχείων εφαρμογής), ώστε να δουλέψει σε όσο το δυνατόν περισσότερες
+// συσκευές.
+// ---------------------------------------------------------------------------
+
+export async function openBatteryOptimizationSettings() {
+  if (Platform.OS !== 'android') return false;
+  try {
+    await IntentLauncher.startActivityAsync(
+      IntentLauncher.ActivityAction.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+      { data: `package:${ANDROID_PACKAGE_NAME}` }
+    );
+    return true;
+  } catch (e) {
+    try {
+      await IntentLauncher.startActivityAsync(
+        IntentLauncher.ActivityAction.IGNORE_BATTERY_OPTIMIZATION_SETTINGS
+      );
+      return true;
+    } catch (e2) {
+      try {
+        await IntentLauncher.startActivityAsync(
+          IntentLauncher.ActivityAction.APPLICATION_DETAILS_SETTINGS,
+          { data: `package:${ANDROID_PACKAGE_NAME}` }
+        );
+        return true;
+      } catch (e3) {
+        return false;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Σημείωση σχεδίασης: χρησιμοποιούμε trigger τύπου TIME_INTERVAL ("σε Χ
 // δευτερόλεπτα από τώρα") αντί για DATE ("σε συγκεκριμένη ώρα"). Το Android
 // αντιμετωπίζει τα DATE triggers ως "exact alarms", που από το Android 12+
@@ -47,8 +90,20 @@ function computeTriggerDate(targetDateStr, leadDays) {
 
 async function scheduleAt(identifier, triggerDate, content) {
   if (!triggerDate) return;
-  const seconds = Math.round((triggerDate.getTime() - Date.now()) / 1000);
-  if (seconds <= 0) return; // η ημερομηνία-στόχος έχει ήδη περάσει
+  let seconds = Math.round((triggerDate.getTime() - Date.now()) / 1000);
+  if (seconds <= 0) {
+    // Η ώρα του trigger (π.χ. 09:00) πέρασε ήδη. Αν όμως η ΗΜΕΡΑ-στόχος
+    // είναι σήμερα, μην τη χάνουμε σιωπηλά (π.χ. όταν η εφαρμογή ανοίγει ή
+    // ξαναπρογραμματίζει τις ειδοποιήσεις μετά τις 09:00) — στείλε την
+    // ειδοποίηση σχεδόν αμέσως. Αν η ημέρα-στόχος είναι στο παρελθόν,
+    // αγνόησέ την κανονικά.
+    const isSameDay = triggerDate.toDateString() === new Date().toDateString();
+    if (isSameDay) {
+      seconds = 5;
+    } else {
+      return;
+    }
+  }
   try {
     await Notifications.scheduleNotificationAsync({
       identifier,
