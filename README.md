@@ -31,6 +31,15 @@
 - 🔔 **Δικές μου υπενθυμίσεις** — προσθέτω ό,τι θέλω να θυμάμαι, επιλέγω αν είναι "λήξη" ή
   "έλεγχος", και πότε θέλω να ειδοποιηθώ (1 εβδομάδα, 2 εβδομάδες, 1 μήνα ή όσο θέλω) — με
   πραγματικές ειδοποιήσεις στη συσκευή
+<<<<<<< HEAD
+- ✔️ **"Ολοκληρώθηκε" με ένα πάτημα** — σε ΚΤΕΟ, κάρτα καυσαερίων, ασφάλεια, ελαστικά και
+  υπενθυμίσεις, πατάω ένα κουμπί όταν κάτι γίνει (π.χ. άλλαξα ελαστικά, ανανέωσα το ΚΤΕΟ) και
+  ανοίγει αμέσως νέα καταχώρηση προσυμπληρωμένη με τα λογικά στοιχεία (ημερομηνία, προτεινόμενη
+  επόμενη λήξη με βάση την προηγούμενη διάρκεια, θέση/μάρκα ελαστικού) — μένει να συμπληρώσω
+  μόνο ό,τι πραγματικά άλλαξε (π.χ. τα νέα χιλιόμετρα τοποθέτησης). Η παλιά καταχώρηση μένει
+  στο ιστορικό
+=======
+>>>>>>> b2e0894e6ad16a72915200c6bf985489aca319a7
 - 🔋 **Αξιοπιστία ειδοποιήσεων** — συντόμευση στις Ρυθμίσεις για εξαίρεση της εφαρμογής από την
   εξοικονόμηση μπαταρίας, ώστε να μη "σκοτώνονται" οι ειδοποιήσεις σε συσκευές (Xiaomi, Huawei,
   Samsung κ.ά.) με επιθετικές ρυθμίσεις background
@@ -144,6 +153,15 @@ seeing my data but me.
 - 🔔 **Custom reminders** — I add whatever I want to be reminded of, choose whether it's an
   "expiry" or a "check-up" type, and pick how far in advance to be notified (1 week, 2 weeks, 1
   month, or custom) — with real device notifications
+<<<<<<< HEAD
+- ✔️ **One-tap "Completed"** — on inspection, emissions certificate, insurance, tires, and
+  reminders, I tap a button when something is done (e.g. changed the tires, renewed the
+  inspection) and it immediately opens a new entry pre-filled with sensible defaults (date,
+  suggested next expiry based on the previous duration, tire position/brand) — I only fill in
+  what actually changed (e.g. the new mileage the tires were fitted at). The old entry stays in
+  the history
+=======
+>>>>>>> b2e0894e6ad16a72915200c6bf985489aca319a7
 - 🔋 **Notification reliability** — a shortcut in Settings to exempt the app from battery
   optimization, so notifications don't get silently killed on devices (Xiaomi, Huawei, Samsung,
   etc.) with aggressive background restrictions
