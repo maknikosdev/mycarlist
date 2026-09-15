@@ -150,15 +150,12 @@ seeing my data but me.
 - 🔔 **Custom reminders** — I add whatever I want to be reminded of, choose whether it's an
   "expiry" or a "check-up" type, and pick how far in advance to be notified (1 week, 2 weeks, 1
   month, or custom) — with real device notifications
-<<<<<<< HEAD
 - ✔️ **One-tap "Completed"** — on inspection, emissions certificate, insurance, tires, and
   reminders, I tap a button when something is done (e.g. changed the tires, renewed the
   inspection) and it immediately opens a new entry pre-filled with sensible defaults (date,
   suggested next expiry based on the previous duration, tire position/brand) — I only fill in
   what actually changed (e.g. the new mileage the tires were fitted at). The old entry stays in
   the history
-=======
->>>>>>> b2e0894e6ad16a72915200c6bf985489aca319a7
 - 🔋 **Notification reliability** — a shortcut in Settings to exempt the app from battery
   optimization, so notifications don't get silently killed on devices (Xiaomi, Huawei, Samsung,
   etc.) with aggressive background restrictions
