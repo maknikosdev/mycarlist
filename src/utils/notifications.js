@@ -90,6 +90,13 @@ function computeTriggerDate(targetDateStr, leadDays) {
 
 async function scheduleAt(identifier, triggerDate, content) {
   if (!triggerDate) return;
+  // Χωρίς αυτό, η πρώτη ειδοποίηση που προγραμματίζεται απευθείας από μια
+  // φόρμα (πριν ανοίξει ποτέ η εφαρμογή και τρέξει το μαζικό reschedule)
+  // "χάνεται" σιωπηλά: είτε δεν έχει δοθεί ακόμα άδεια, είτε δεν υπάρχει
+  // ακόμα το Android notification channel — και το Android απλά δεν τη
+  // δείχνει ποτέ, χωρίς κανένα σφάλμα.
+  const granted = await ensureNotificationPermission();
+  if (!granted) return;
   let seconds = Math.round((triggerDate.getTime() - Date.now()) / 1000);
   if (seconds <= 0) {
     // Η ώρα του trigger (π.χ. 09:00) πέρασε ήδη. Αν όμως η ΗΜΕΡΑ-στόχος
