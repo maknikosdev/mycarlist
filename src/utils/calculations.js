@@ -89,6 +89,22 @@ export function expiryStatus(dateStr) {
   return 'ok';
 }
 
+// Όταν ο χρήστης "ανανεώνει" μια καταχώρηση (π.χ. νέο ΚΤΕΟ, νέα ασφάλεια),
+// προτείνουμε αυτόματα ημερομηνία λήξης διατηρώντας την ίδια διάρκεια με
+// την προηγούμενη καταχώρηση (π.χ. αν το προηγούμενο ΚΤΕΟ ίσχυε 2 χρόνια,
+// προτείνουμε λήξη 2 χρόνια από τη νέα ημερομηνία έκδοσης). Ο χρήστης
+// μπορεί πάντα να το αλλάξει χειροκίνητα στη φόρμα.
+export function renewExpiryDate(oldStart, oldEnd, newStart) {
+  if (!oldStart || !oldEnd || !newStart) return '';
+  const start = new Date(oldStart);
+  const end = new Date(oldEnd);
+  const next = new Date(newStart);
+  const diffMs = end.getTime() - start.getTime();
+  if (isNaN(diffMs) || diffMs <= 0) return '';
+  const result = new Date(next.getTime() + diffMs);
+  return result.toISOString().slice(0, 10);
+}
+
 export function latestMileage(vehicle, fuelEntries, serviceEntries) {
   const all = [
     vehicle?.mileage ? Number(vehicle.mileage) : null,

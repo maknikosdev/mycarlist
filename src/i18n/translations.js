@@ -5,6 +5,7 @@ export const translations = {
       close: 'Κλείσιμο', notes: 'Σημειώσεις', notesPlaceholder: 'Προαιρετικά...',
       date: 'Ημερομηνία', cost: 'Κόστος (€)', none: 'Χωρίς', edit: 'Επεξεργασία',
       addFirstVehicle: 'Πρόσθεσε πρώτα ένα όχημα', saveChanges: 'Αποθήκευση αλλαγών',
+      renew: 'Ολοκληρώθηκε',
     },
     nav: {
       dashboard: 'Dashboard', fuel: 'Fuel', service: 'Service',
@@ -103,23 +104,27 @@ export const translations = {
       kmDriven: 'Έχουν διανυθεί {km} km', kmRemaining: 'Απομένουν περίπου {km} km',
       posSetCar: 'Σετ (4 ελαστικά)', posFront: 'Εμπρός', posRear: 'Πίσω',
       posFrontMoto: 'Εμπρός λάστιχο', posRearMoto: 'Πίσω λάστιχο', deleteConfirm: 'Διαγραφή αυτής της καταχώρησης;',
+      renewTitleCar: 'Νέα ελαστικά (αλλαγή)', renewTitleMoto: 'Νέο λάστιχο (αλλαγή)',
+      renewHint: 'Συμπληρώθηκαν αυτόματα η θέση, η μάρκα και η διάσταση από την προηγούμενη καταχώρηση. Βάλε τα χιλιόμετρα τοποθέτησης των νέων ελαστικών.',
     },
 
     kteo: {
       title: 'ΚΤΕΟ', icon: 'checkmark-done-circle-outline',
       emptyTitle: 'Δεν υπάρχουν καταχωρήσεις ΚΤΕΟ',
-      editTitle: 'Επεξεργασία ΚΤΕΟ', newTitle: 'Νέα καταχώρηση ΚΤΕΟ',
+      editTitle: 'Επεξεργασία ΚΤΕΟ', newTitle: 'Νέα καταχώρηση ΚΤΕΟ', renewTitle: 'Ανανέωση ΚΤΕΟ',
     },
     emissions: {
       title: 'Κάρτα Καυσαερίων',
       emptyTitle: 'Δεν υπάρχουν καταχωρήσεις Κάρτα Καυσαερίων',
       editTitle: 'Επεξεργασία Κάρτα Καυσαερίων', newTitle: 'Νέα καταχώρηση Κάρτα Καυσαερίων',
+      renewTitle: 'Ανανέωση Κάρτας Καυσαερίων',
     },
     expiryShared: {
       noExpiryDate: 'Χωρίς ημερομηνία λήξης', expiryLabel: 'Λήξη', issueLabel: 'Έκδοση',
       issueDate: 'Ημερομηνία έκδοσης', expiryDate: 'Ημερομηνία λήξης',
       notifyMode: 'Ειδοποίηση λήξης', notifyBefore: 'Ειδοποίηση πριν από',
       daysBefore: 'Ημέρες πριν', daysBeforePh: 'π.χ. 3', deleteEntry: 'Διαγραφή καταχώρησης',
+      renewHint: 'Συμπληρώθηκαν αυτόματα η ημερομηνία έκδοσης και η προτεινόμενη λήξη, με βάση την προηγούμενη καταχώρηση. Μπορείς να τις αλλάξεις.',
     },
 
     insurance: {
@@ -128,6 +133,7 @@ export const translations = {
       contractNumber: 'Αριθμός συμβολαίου', contractNumberPh: 'π.χ. 123456789',
       start: 'Έναρξη', end: 'Λήξη', newTitle: 'Νέο συμβόλαιο ασφάλειας',
       editTitle: 'Επεξεργασία ασφάλειας', deleteContract: 'Διαγραφή συμβολαίου',
+      renewTitle: 'Ανανέωση ασφάλειας',
     },
 
     documents: {
@@ -157,6 +163,10 @@ export const translations = {
       deleteConfirm: 'Θα σβήσει και η προγραμματισμένη ειδοποίηση. Συνέχεια;',
       missingTitle: 'Λείπουν στοιχεία', missingMessage: 'Χρειάζεται τίτλος και ημερομηνία για να λειτουργήσει η υπενθύμιση.',
       daysBeforeFallback: '{n} ημέρες πριν',
+      renewTitle: 'Επόμενη υπενθύμιση',
+      completeConfirmTitle: 'Ολοκλήρωση υπενθύμισης',
+      completeConfirmMessage: 'Θέλεις να προσθέσεις την επόμενη υπενθύμιση με τα ίδια στοιχεία;',
+      completeOnly: 'Όχι, μόνο ολοκλήρωση', completeAndNext: 'Ναι, νέα υπενθύμιση',
     },
 
     statistics: {
@@ -226,6 +236,7 @@ export const translations = {
       close: 'Close', notes: 'Notes', notesPlaceholder: 'Optional...',
       date: 'Date', cost: 'Cost (€)', none: 'None', edit: 'Edit',
       addFirstVehicle: 'Add a vehicle first', saveChanges: 'Save changes',
+      renew: 'Completed',
     },
     nav: {
       dashboard: 'Dashboard', fuel: 'Fuel', service: 'Service',
@@ -324,23 +335,27 @@ export const translations = {
       kmDriven: '{km} km driven', kmRemaining: 'About {km} km remaining',
       posSetCar: 'Set (4 tires)', posFront: 'Front', posRear: 'Rear',
       posFrontMoto: 'Front tire', posRearMoto: 'Rear tire', deleteConfirm: 'Delete this record?',
+      renewTitleCar: 'New tires (replaced)', renewTitleMoto: 'New tire (replaced)',
+      renewHint: 'Position, brand and size were carried over from the previous record. Enter the mileage the new tires were fitted at.',
     },
 
     kteo: {
       title: 'Inspection (KTEO)',
       emptyTitle: 'No inspection records yet',
-      editTitle: 'Edit inspection', newTitle: 'New inspection record',
+      editTitle: 'Edit inspection', newTitle: 'New inspection record', renewTitle: 'Renew inspection',
     },
     emissions: {
       title: 'Emissions certificate',
       emptyTitle: 'No emissions certificate records yet',
       editTitle: 'Edit emissions certificate', newTitle: 'New emissions certificate record',
+      renewTitle: 'Renew emissions certificate',
     },
     expiryShared: {
       noExpiryDate: 'No expiry date', expiryLabel: 'Expires', issueLabel: 'Issued',
       issueDate: 'Issue date', expiryDate: 'Expiry date',
       notifyMode: 'Expiry notification', notifyBefore: 'Notify before',
       daysBefore: 'Days before', daysBeforePh: 'e.g. 3', deleteEntry: 'Delete entry',
+      renewHint: 'Issue date and suggested expiry were carried over from the previous record. You can change them.',
     },
 
     insurance: {
@@ -348,7 +363,7 @@ export const translations = {
       company: 'Insurance company', companyPh: 'e.g. Interamerican',
       contractNumber: 'Policy number', contractNumberPh: 'e.g. 123456789',
       start: 'Start date', end: 'End date', newTitle: 'New insurance policy',
-      editTitle: 'Edit insurance', deleteContract: 'Delete policy',
+      editTitle: 'Edit insurance', deleteContract: 'Delete policy', renewTitle: 'Renew insurance',
     },
 
     documents: {
@@ -378,6 +393,10 @@ export const translations = {
       deleteConfirm: 'The scheduled notification will also be deleted. Continue?',
       missingTitle: 'Missing details', missingMessage: 'A title and date are required for the reminder to work.',
       daysBeforeFallback: '{n} days before',
+      renewTitle: 'Next reminder',
+      completeConfirmTitle: 'Complete reminder',
+      completeConfirmMessage: 'Would you like to add the next reminder with the same details?',
+      completeOnly: 'No, just complete', completeAndNext: 'Yes, new reminder',
     },
 
     statistics: {

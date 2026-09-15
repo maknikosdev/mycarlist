@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import { View, FlatList, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -21,10 +22,34 @@ export default function RemindersScreen({ navigation }) {
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
-  const { activeVehicle, byVehicle, reminders } = useVehicles();
+  const { activeVehicle, byVehicle, reminders, removeReminder } = useVehicles();
   const list = useMemo(() => sortByDateAsc(byVehicle(reminders), 'targetDate'), [reminders, activeVehicle]);
   const leadTimeOptions = getLeadTimeOptions(t);
   const reminderTypes = getReminderTypes(t);
+
+  // Ολοκλήρωση υπενθύμισης: σβήνει την τρέχουσα (μαζί με την προγραμματισμένη
+  // ειδοποίηση) και προαιρετικά ανοίγει νέα φόρμα προσυμπληρωμένη με τα ίδια
+  // στοιχεία, ώστε ο χρήστης να βάλει μόνο τη νέα ημερομηνία.
+  const complete = (item) => {
+    Alert.alert(t('reminders.completeConfirmTitle'), t('reminders.completeConfirmMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('reminders.completeOnly'), onPress: () => removeReminder(item.id) },
+      {
+        text: t('reminders.completeAndNext'),
+        onPress: () => {
+          removeReminder(item.id);
+          navigation.navigate('ReminderForm', {
+            prefill: {
+              title: item.title,
+              reminderType: item.reminderType,
+              leadTimeDays: item.leadTimeDays,
+              notes: item.notes,
+            },
+          });
+        },
+      },
+    ]);
+  };
 
   if (!activeVehicle) {
     return (
@@ -77,6 +102,15 @@ export default function RemindersScreen({ navigation }) {
                   .filter(Boolean)
                   .join(' • ')}
                 onPress={() => navigation.navigate('ReminderForm', { reminderId: item.id })}
+                right={
+                  <TouchableOpacity
+                    onPress={() => complete(item)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    style={{ paddingLeft: 8 }}
+                  >
+                    <Ionicons name="checkmark-circle-outline" size={26} color={colors.success} />
+                  </TouchableOpacity>
+                }
               />
             );
           }}

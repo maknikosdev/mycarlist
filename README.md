@@ -23,14 +23,28 @@
 - 🛞 **Ελαστικά / λάστιχα** — για αυτοκίνητο σετ ή μεμονωμένο ελαστικό, για μηχανή ξεχωριστά
   εμπρός/πίσω λάστιχο
 - ✅ **ΚΤΕΟ, κάρτα καυσαερίων & ασφάλεια** — πραγματικές ειδοποιήσεις πριν τη λήξη, είτε
-  αυτόματα (14, 7 και 1 ημέρα πριν) είτε με τον δικό μου προσαρμοσμένο χρόνο ανά καταχώρηση
+  αυτόματα (14, 7 και 1 ημέρα πριν) είτε με τον δικό μου προσαρμοσμένο χρόνο ανά καταχώρηση.
+  Οι ειδοποιήσεις προγραμματίζονται στο ίδιο το λειτουργικό σύστημα, οπότε φτάνουν κανονικά
+  ακόμα κι αν η εφαρμογή είναι εντελώς κλειστή
 - 📄 **Έγγραφα** — βασικά στοιχεία (αριθμοί, ημερομηνίες, εκδούσα αρχή) καταχωρημένα χειροκίνητα,
   χωρίς σκανάρισμα ή φωτογραφίες
 - 🔔 **Δικές μου υπενθυμίσεις** — προσθέτω ό,τι θέλω να θυμάμαι, επιλέγω αν είναι "λήξη" ή
   "έλεγχος", και πότε θέλω να ειδοποιηθώ (1 εβδομάδα, 2 εβδομάδες, 1 μήνα ή όσο θέλω) — με
   πραγματικές ειδοποιήσεις στη συσκευή
+- ✔️ **"Ολοκληρώθηκε" με ένα πάτημα** — σε ΚΤΕΟ, κάρτα καυσαερίων, ασφάλεια, ελαστικά και
+  υπενθυμίσεις, πατάω ένα κουμπί όταν κάτι γίνει (π.χ. άλλαξα ελαστικά, ανανέωσα το ΚΤΕΟ) και
+  ανοίγει αμέσως νέα καταχώρηση προσυμπληρωμένη με τα λογικά στοιχεία (ημερομηνία, προτεινόμενη
+  επόμενη λήξη με βάση την προηγούμενη διάρκεια, θέση/μάρκα ελαστικού) — μένει να συμπληρώσω
+  μόνο ό,τι πραγματικά άλλαξε (π.χ. τα νέα χιλιόμετρα τοποθέτησης). Η παλιά καταχώρηση μένει
+  στο ιστορικό
+- 🔋 **Αξιοπιστία ειδοποιήσεων** — συντόμευση στις Ρυθμίσεις για εξαίρεση της εφαρμογής από την
+  εξοικονόμηση μπαταρίας, ώστε να μη "σκοτώνονται" οι ειδοποιήσεις σε συσκευές (Xiaomi, Huawei,
+  Samsung κ.ά.) με επιθετικές ρυθμίσεις background
 - 📊 **Στατιστικά** — συνολικό κόστος κατοχής, κόστος ανά km, γραφήματα εξόδων ανά μήνα/έτος
 - 🌗 **Light & Dark mode**
+- 🎨 **Custom splash screen** — το λογότυπο εμφανίζεται πλήρες και ευκρινές (όχι κομμένο μέσα σε
+  κύκλο, όπως επιβάλλει προεπιλεγμένα το Android 12+), και μένει στην οθόνη τουλάχιστον 1
+  δευτερόλεπτο πριν περάσει στην εφαρμογή
 
 Κανένα πεδίο δεν είναι υποχρεωτικό — χρησιμοποιώ μόνο ό,τι με ενδιαφέρει.
 
@@ -47,7 +61,11 @@
 - **React Native** μέσω **Expo SDK 54** (React 19.1, React Native 0.81)
 - **React Navigation** (bottom tabs + native stack)
 - **AsyncStorage** για τοπική αποθήκευση
-- **expo-notifications** για τις πραγματικές ειδοποιήσεις υπενθυμίσεων
+- **expo-notifications** για τις πραγματικές ειδοποιήσεις υπενθυμίσεων, με προγραμματισμό
+  ανθεκτικό στο κλείσιμο της εφαρμογής
+- **expo-splash-screen** για custom πλήρους-οθόνης splash (παράκαμψη του mandatory κύκλου του
+  native Android 12+ splash)
+- **expo-intent-launcher** για απευθείας πρόσβαση στις ρυθμίσεις εξαίρεσης μπαταρίας
 - **react-native-chart-kit** για τα γραφήματα στατιστικών
 - Στοχεύει **Android API 36**, όπως απαιτεί το Google Play από 31/8/2026
 
@@ -125,14 +143,27 @@ seeing my data but me.
   motorcycles
 - ✅ **Roadworthiness inspection, emissions certificate & insurance** — real device
   notifications before expiry, either automatic (14, 7, and 1 day before) or with my own
-  custom timing per entry
+  custom timing per entry. Notifications are scheduled at the OS level, so they arrive on time
+  even if the app is fully closed
 - 📄 **Documents** — key details (numbers, dates, issuing authority) entered manually, no
   scanning or photos involved
 - 🔔 **Custom reminders** — I add whatever I want to be reminded of, choose whether it's an
   "expiry" or a "check-up" type, and pick how far in advance to be notified (1 week, 2 weeks, 1
   month, or custom) — with real device notifications
+- ✔️ **One-tap "Completed"** — on inspection, emissions certificate, insurance, tires, and
+  reminders, I tap a button when something is done (e.g. changed the tires, renewed the
+  inspection) and it immediately opens a new entry pre-filled with sensible defaults (date,
+  suggested next expiry based on the previous duration, tire position/brand) — I only fill in
+  what actually changed (e.g. the new mileage the tires were fitted at). The old entry stays in
+  the history
+- 🔋 **Notification reliability** — a shortcut in Settings to exempt the app from battery
+  optimization, so notifications don't get silently killed on devices (Xiaomi, Huawei, Samsung,
+  etc.) with aggressive background restrictions
 - 📊 **Statistics** — total cost of ownership, cost per km, monthly/yearly expense charts
 - 🌗 **Light & dark mode**
+- 🎨 **Custom splash screen** — the logo shows full-size and uncropped (not squeezed into the
+  circle Android 12+ forces by default on the native splash), staying on screen for at least 1
+  second before handing off to the app
 
 No field is required — I only fill in what matters to me.
 
@@ -148,7 +179,11 @@ devices, precisely because there's no automatic sync.
 - **React Native** via **Expo SDK 54** (React 19.1, React Native 0.81)
 - **React Navigation** (bottom tabs + native stack)
 - **AsyncStorage** for local persistence
-- **expo-notifications** for real reminder notifications
+- **expo-notifications** for real reminder notifications, scheduled to survive the app being
+  closed
+- **expo-splash-screen** for a custom full-screen splash (bypassing the mandatory circle crop of
+  the native Android 12+ splash)
+- **expo-intent-launcher** for direct access to battery-optimization exemption settings
 - **react-native-chart-kit** for the statistics charts
 - Targets **Android API 36**, as required by Google Play starting August 31, 2026
 

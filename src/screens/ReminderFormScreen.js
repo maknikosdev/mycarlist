@@ -14,21 +14,26 @@ export default function ReminderFormScreen({ navigation, route }) {
   const { t } = useLanguage();
   const { activeVehicle, reminders, addReminder, updateReminder, removeReminder } = useVehicles();
   const reminderId = route.params?.reminderId;
+  // Μετά την "Ολοκλήρωση" μιας υπενθύμισης, το RemindersScreen στέλνει εδώ
+  // τα στοιχεία της (τίτλος, τύπος, lead time, σημειώσεις) ώστε να ανοίγει
+  // κατευθείαν μια νέα φόρμα με τα ίδια στοιχεία — μένει μόνο η νέα ημερομηνία.
+  const prefill = route.params?.prefill;
   const existing = reminders.find((r) => r.id === reminderId);
+  const source = existing || prefill;
   const leadTimeOptions = getLeadTimeOptions(t);
 
-  const initialLeadKey = existing
-    ? leadTimeOptions.some((o) => o.key === String(existing.leadTimeDays))
-      ? String(existing.leadTimeDays)
+  const initialLeadKey = source
+    ? leadTimeOptions.some((o) => o.key === String(source.leadTimeDays))
+      ? String(source.leadTimeDays)
       : 'custom'
     : '7';
 
-  const [title, setTitle] = useState(existing?.title || '');
+  const [title, setTitle] = useState(source?.title || '');
   const [targetDate, setTargetDate] = useState(existing?.targetDate ? existing.targetDate.slice(0, 10) : '');
-  const [reminderType, setReminderType] = useState(existing?.reminderType || 'expiry');
+  const [reminderType, setReminderType] = useState(source?.reminderType || 'expiry');
   const [leadTimeKey, setLeadTimeKey] = useState(initialLeadKey);
   const [customDays, setCustomDays] = useState(
-    existing && initialLeadKey === 'custom' ? String(existing.leadTimeDays) : ''
+    source && initialLeadKey === 'custom' ? String(source.leadTimeDays) : ''
   );
   const [notes, setNotes] = useState(existing?.notes || '');
 
@@ -55,7 +60,7 @@ export default function ReminderFormScreen({ navigation, route }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
         <ScreenHeader
-          title={existing ? t('reminders.editTitle') : t('reminders.newTitle')}
+          title={existing ? t('reminders.editTitle') : prefill ? t('reminders.renewTitle') : t('reminders.newTitle')}
           right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
         />
 

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -58,6 +58,14 @@ export default function TiresScreen({ navigation }) {
                   .filter(Boolean)
                   .join(' • ')}
                 onPress={() => navigation.navigate('TireForm', { entryId: item.id })}
+                right={
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('TireForm', { renewFromId: item.id })}
+                    style={[styles.renewPill, { backgroundColor: colors.primary + '22' }]}
+                  >
+                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{t('common.renew')}</Text>
+                  </TouchableOpacity>
+                }
               />
             );
           }}
@@ -67,4 +75,8 @@ export default function TiresScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1 }, container: { flex: 1, padding: 20 } });
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  container: { flex: 1, padding: 20 },
+  renewPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
+});

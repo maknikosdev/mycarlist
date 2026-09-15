@@ -15,18 +15,24 @@ export default function TireFormScreen({ navigation, route }) {
   const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const { activeVehicle, tireEntries, tireCrud, fuelEntries, serviceEntries, byVehicle } = useVehicles();
   const entryId = route.params?.entryId;
+  const renewFromId = route.params?.renewFromId;
   const existing = tireEntries.find((e) => e.id === entryId);
+  // Ανανέωση: νέα καταχώρηση ελαστικού, με προσυμπληρωμένη θέση/μάρκα/
+  // μοντέλο/διάσταση/αναμενόμενα km από την προηγούμενη καταχώρηση στην
+  // ίδια θέση — ο χρήστης βάζει μόνο τα νέα χιλιόμετρα τοποθέτησης.
+  const renewSource = !existing && renewFromId ? tireEntries.find((e) => e.id === renewFromId) : null;
+  const source = existing || renewSource;
   const isMoto = activeVehicle?.type === 'moto';
   const positions = isMoto ? getMotoTirePositions(t) : getCarTirePositions(t);
 
-  const [position, setPosition] = useState(existing?.position || positions[0].key);
-  const [brand, setBrand] = useState(existing?.brand || '');
-  const [model, setModel] = useState(existing?.model || '');
-  const [size, setSize] = useState(existing?.size || '');
+  const [position, setPosition] = useState(source?.position || positions[0].key);
+  const [brand, setBrand] = useState(source?.brand || '');
+  const [model, setModel] = useState(source?.model || '');
+  const [size, setSize] = useState(source?.size || '');
   const [date, setDate] = useState(existing?.date ? existing.date.slice(0, 10) : new Date().toISOString().slice(0, 10));
   const [mileage, setMileage] = useState(existing?.mileage ? String(existing.mileage) : '');
   const [cost, setCost] = useState(existing?.cost ? String(existing.cost) : '');
-  const [expectedKm, setExpectedKm] = useState(existing?.expectedKm ? String(existing.expectedKm) : '');
+  const [expectedKm, setExpectedKm] = useState(source?.expectedKm ? String(source.expectedKm) : '');
 
   const currentMileage = latestMileage(activeVehicle, byVehicle(fuelEntries), byVehicle(serviceEntries));
   const kmDriven = mileage && currentMileage !== null ? currentMileage - toNumber(mileage) : null;
@@ -59,9 +65,20 @@ export default function TireFormScreen({ navigation, route }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
         <ScreenHeader
-          title={existing ? t('tires.editTitle') : isMoto ? t('tires.newTitleMoto') : t('tires.newTitleCar')}
+          title={
+            existing
+              ? t('tires.editTitle')
+              : renewSource
+              ? (isMoto ? t('tires.renewTitleMoto') : t('tires.renewTitleCar'))
+              : (isMoto ? t('tires.newTitleMoto') : t('tires.newTitleCar'))
+          }
           right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
         />
+        {renewSource ? (
+          <View style={[styles.infoBox, { backgroundColor: colors.surfaceVariant }]}>
+            <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t('tires.renewHint')}</Text>
+          </View>
+        ) : null}
 
         <ChipSelector label={t('tires.position')} options={positions} value={position} onChange={setPosition} />
         <TextField label={t('tires.brand')} value={brand} onChangeText={setBrand} placeholder={t('tires.brandPh')} />
