@@ -13,6 +13,7 @@ import { ChipSelector } from '../components/FormField';
 import Card from '../components/Card';
 import { getUnitSystems } from '../data/constants';
 import { exportAllData, importAllData, resetAllData } from '../utils/storage';
+import { exportVehiclePdf } from '../utils/pdfReport';
 import { openBatteryOptimizationSettings } from '../utils/notifications';
 
 const LANGUAGE_OPTIONS = [
@@ -23,7 +24,12 @@ const LANGUAGE_OPTIONS = [
 export default function SettingsScreen({ navigation }) {
   const { colors, mode, toggleMode } = useTheme();
   const { t, language, setLanguage } = useLanguage();
-  const { units, setUnits, reloadFromStorage } = useVehicles();
+  const {
+    units, setUnits, reloadFromStorage,
+    activeVehicle, byVehicle,
+    fuelEntries, serviceEntries, tireEntries, kteoEntries, emissionsEntries, insuranceEntries, documentEntries,
+  } = useVehicles();
+  const dateLocale = language === 'en' ? 'en-GB' : 'el-GR';
   const [busy, setBusy] = useState(false);
 
   const backup = async () => {
@@ -68,6 +74,31 @@ export default function SettingsScreen({ navigation }) {
     }
   };
 
+  const exportPdf = async () => {
+    if (!activeVehicle) {
+      Alert.alert(t('settings.pdfReport'), t('dashboard.noVehicleTitle'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await exportVehiclePdf({
+        vehicle: activeVehicle,
+        fuelEntries: byVehicle(fuelEntries),
+        serviceEntries: byVehicle(serviceEntries),
+        tireEntries: byVehicle(tireEntries),
+        kteoEntries: byVehicle(kteoEntries),
+        emissionsEntries: byVehicle(emissionsEntries),
+        insuranceEntries: byVehicle(insuranceEntries),
+        documentEntries: byVehicle(documentEntries),
+        t,
+        dateLocale,
+      });
+    } catch (e) {
+      Alert.alert(t('settings.pdfReport'), t('settings.pdfReportError'));
+    }
+    setBusy(false);
+  };
+
   const fixBatteryOptimization = async () => {
     const ok = await openBatteryOptimizationSettings();
     if (!ok) {
@@ -107,7 +138,14 @@ export default function SettingsScreen({ navigation }) {
                 {mode === 'dark' ? t('settings.darkMode') : t('settings.lightMode')}
               </Text>
             </View>
-            <Switch value={mode === 'dark'} onValueChange={toggleMode} trackColor={{ true: colors.primary }} />
+            <Switch
+              value={mode === 'dark'}
+              onValueChange={toggleMode}
+              trackColor={{ true: colors.primary }}
+              accessibilityRole="switch"
+              accessibilityLabel={mode === 'dark' ? t('settings.darkMode') : t('settings.lightMode')}
+              accessibilityState={{ checked: mode === 'dark' }}
+            />
           </View>
         </Card>
 
@@ -126,6 +164,7 @@ export default function SettingsScreen({ navigation }) {
           <Text style={[styles.helperText, { color: colors.textMuted }]}>{t('settings.dataHelper')}</Text>
           <ListItem icon="cloud-upload-outline" title={t('settings.backup')} subtitle={t('settings.backupSubtitle')} onPress={backup} />
           <ListItem icon="cloud-download-outline" title={t('settings.restore')} subtitle={t('settings.restoreSubtitle')} onPress={restore} />
+          <ListItem icon="document-text-outline" title={t('settings.pdfReport')} subtitle={t('settings.pdfReportSubtitle')} onPress={exportPdf} />
           <ListItem icon="trash-outline" iconColor={colors.danger} title={t('settings.reset')} onPress={resetData} />
         </Card>
 

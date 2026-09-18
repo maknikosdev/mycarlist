@@ -59,7 +59,9 @@ export const translations = {
       addBtn: 'Προσθήκη οχήματος', deleteBtn: 'Διαγραφή οχήματος',
       deleteTitle: 'Διαγραφή οχήματος',
       deleteMessage: 'Θα διαγραφούν όλα τα δεδομένα αυτού του οχήματος (καύσιμα, service, ελαστικά, έγγραφα κ.λπ.). Η ενέργεια δεν αναιρείται.',
-      supportsUpTo: 'Το MyCarList υποστηρίζει έως 2 οχήματα.',
+      supportsUpTo: 'Το MyCarList υποστηρίζει έως 10 οχήματα.',
+      chooseTypeTitle: 'Προσθήκη οχήματος',
+      chooseTypeMessage: 'Τι θέλεις να προσθέσεις;',
     },
 
     fuel: {
@@ -189,6 +191,8 @@ export const translations = {
       restore: 'Επαναφορά από αντίγραφο', restoreSubtitle: 'Επίλεξε το .json αρχείο που είχες φτιάξει',
       reset: 'Επαναφορά δεδομένων (διαγραφή όλων)',
       notificationsSection: 'Ειδοποιήσεις & Βοήθεια',
+      pdfReport: 'Αναφορά PDF', pdfReportSubtitle: 'Πλήρες ιστορικό του επιλεγμένου οχήματος, έτοιμο να το δείξεις ή να το στείλεις',
+      pdfReportError: 'Δεν ήταν δυνατή η δημιουργία της αναφοράς PDF.',
       myReminders: 'Οι υπενθυμίσεις μου', myRemindersSubtitle: 'Πρόσθεσε δικές σου ειδοποιήσεις',
       notificationCenter: 'Κέντρο ειδοποιήσεων', help: 'Πώς λειτουργεί το MyCarList;',
       batteryOptimization: 'Αξιοπιστία ειδοποιήσεων',
@@ -290,7 +294,9 @@ export const translations = {
       addBtn: 'Add vehicle', deleteBtn: 'Delete vehicle',
       deleteTitle: 'Delete vehicle',
       deleteMessage: 'All data for this vehicle (fuel, service, tires, documents, etc.) will be deleted. This cannot be undone.',
-      supportsUpTo: 'MyCarList supports up to 2 vehicles.',
+      supportsUpTo: 'MyCarList supports up to 10 vehicles.',
+      chooseTypeTitle: 'Add vehicle',
+      chooseTypeMessage: 'What would you like to add?',
     },
 
     fuel: {
@@ -419,6 +425,8 @@ export const translations = {
       restore: 'Restore from backup', restoreSubtitle: 'Choose the .json file you created',
       reset: 'Reset data (delete everything)',
       notificationsSection: 'Notifications & Help',
+      pdfReport: 'PDF report', pdfReportSubtitle: 'Full history of the selected vehicle, ready to show or send',
+      pdfReportError: 'Could not create the PDF report.',
       myReminders: 'My reminders', myRemindersSubtitle: 'Add your own notifications',
       notificationCenter: 'Notification center', help: 'How does MyCarList work?',
       batteryOptimization: 'Notification reliability',
