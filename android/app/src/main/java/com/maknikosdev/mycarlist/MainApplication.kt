@@ -1,4 +1,4 @@
-package com.autovault.app
+package com.maknikosdev.mycarlist
 
 import android.app.Application
 import android.content.res.Configuration

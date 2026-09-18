@@ -3,7 +3,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 
 // Πρέπει να ταιριάζει με android.package στο app.json
-const ANDROID_PACKAGE_NAME = 'com.autovault.app';
+const ANDROID_PACKAGE_NAME = 'com.maknikosdev.mycarlist';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({

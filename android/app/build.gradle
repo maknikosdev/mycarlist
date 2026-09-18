@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.autovault.app'
+    namespace 'com.maknikosdev.mycarlist'
     defaultConfig {
-        applicationId 'com.autovault.app'
+        applicationId 'com.maknikosdev.mycarlist'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
