@@ -10,8 +10,8 @@
 
 Έφτιαξα το MyCarList επειδή βαρέθηκα να κρατάω σημειώσεις για το αυτοκίνητο και τη μηχανή μου σε
 διάφορα σημειωματάρια, φωτογραφίες αποδείξεων που χάνονταν, και να ξεχνάω πότε λήγει το ΚΤΕΟ. Είναι
-μια εφαρμογή Android (χτισμένη με React Native / Expo) για πλήρη διαχείριση έως 2 οχημάτων —
-αυτοκίνητο ή μηχανή — εντελώς **offline**, χωρίς λογαριασμό, χωρίς διαφημίσεις, χωρίς κανέναν να
+μια εφαρμογή Android (χτισμένη με React Native / Expo) για πλήρη διαχείριση έως 10 οχημάτων —
+αυτοκίνητο ή μηχανή, σε όποιον συνδυασμό θέλω — εντελώς **offline**, χωρίς λογαριασμό, χωρίς διαφημίσεις, χωρίς κανέναν να
 βλέπει τα δεδομένα μου εκτός από εμένα.
 
 ### Τι κάνει
@@ -41,6 +41,10 @@
   εξοικονόμηση μπαταρίας, ώστε να μη "σκοτώνονται" οι ειδοποιήσεις σε συσκευές (Xiaomi, Huawei,
   Samsung κ.ά.) με επιθετικές ρυθμίσεις background
 - 📊 **Στατιστικά** — συνολικό κόστος κατοχής, κόστος ανά km, γραφήματα εξόδων ανά μήνα/έτος
+- 📄 **Εξαγωγή αναφοράς σε PDF** — πλήρες ιστορικό ενός οχήματος (καύσιμα, service, ελαστικά,
+  ΚΤΕΟ, κάρτα καυσαερίων, ασφάλεια, έγγραφα) σε ένα καθαρό PDF, έτοιμο να το δείξω σε μηχανικό
+  ή σε πιθανό αγοραστή — δημιουργείται τοπικά στη συσκευή και ανοίγει απευθείας το native share
+  sheet για αποστολή/αποθήκευση
 - 🌗 **Light & Dark mode**
 - 🎨 **Custom splash screen** — το λογότυπο εμφανίζεται πλήρες και ευκρινές (όχι κομμένο μέσα σε
   κύκλο, όπως επιβάλλει προεπιλεγμένα το Android 12+), και μένει στην οθόνη τουλάχιστον 1
@@ -66,6 +70,7 @@
 - **expo-splash-screen** για custom πλήρους-οθόνης splash (παράκαμψη του mandatory κύκλου του
   native Android 12+ splash)
 - **expo-intent-launcher** για απευθείας πρόσβαση στις ρυθμίσεις εξαίρεσης μπαταρίας
+- **expo-print** & **expo-sharing** για τη δημιουργία και αποστολή αναφορών PDF
 - **react-native-chart-kit** για τα γραφήματα στατιστικών
 - Στοχεύει **Android API 36**, όπως απαιτεί το Google Play από 31/8/2026
 
@@ -110,7 +115,7 @@ src/
   theme/                    → Light/Dark mode
   context/VehicleContext.js → Κεντρικό state όλης της εφαρμογής (AsyncStorage)
   data/                     → Λίστες ανταλλακτικών (αυτοκίνητο/μηχανή), σταθερές
-  utils/                    → Υπολογισμοί (καταναλώσεις, κόστη), storage, notifications
+  utils/                    → Υπολογισμοί (καταναλώσεις, κόστη), storage, notifications, εξαγωγή PDF
   components/               → Κοινά UI στοιχεία
   navigation/               → Bottom tabs + stacks ανά ενότητα
   screens/                  → Dashboard, Fuel, Service, Tires, ΚΤΕΟ, Insurance, Documents,
@@ -130,7 +135,7 @@ src/
 I built MyCarList because I was tired of keeping notes about my car and motorcycle scattered
 across different notebooks, losing photos of receipts, and forgetting when my roadworthiness
 inspection was due. It's an Android app (built with React Native / Expo) for fully managing up
-to 2 vehicles — car or motorcycle — completely **offline**, with no account, no ads, and nobody
+to 10 vehicles — car or motorcycle, in whatever mix I want — completely **offline**, with no account, no ads, and nobody
 seeing my data but me.
 
 ### What it does
@@ -160,6 +165,9 @@ seeing my data but me.
   optimization, so notifications don't get silently killed on devices (Xiaomi, Huawei, Samsung,
   etc.) with aggressive background restrictions
 - 📊 **Statistics** — total cost of ownership, cost per km, monthly/yearly expense charts
+- 📄 **PDF report export** — a full vehicle history (fuel, service, tires, inspection, emissions
+  certificate, insurance, documents) as one clean PDF, ready to show a mechanic or a potential
+  buyer — generated locally on the device, opening the native share sheet to send or save it
 - 🌗 **Light & dark mode**
 - 🎨 **Custom splash screen** — the logo shows full-size and uncropped (not squeezed into the
   circle Android 12+ forces by default on the native splash), staying on screen for at least 1
@@ -184,6 +192,7 @@ devices, precisely because there's no automatic sync.
 - **expo-splash-screen** for a custom full-screen splash (bypassing the mandatory circle crop of
   the native Android 12+ splash)
 - **expo-intent-launcher** for direct access to battery-optimization exemption settings
+- **expo-print** & **expo-sharing** for generating and sending PDF reports
 - **react-native-chart-kit** for the statistics charts
 - Targets **Android API 36**, as required by Google Play starting August 31, 2026
 
@@ -229,7 +238,7 @@ src/
   theme/                    → Light/dark mode
   context/VehicleContext.js → Central app state (AsyncStorage)
   data/                     → Parts lists (car/motorcycle), constants
-  utils/                    → Calculations (consumption, costs), storage, notifications
+  utils/                    → Calculations (consumption, costs), storage, notifications, PDF export
   components/               → Shared UI building blocks
   navigation/               → Bottom tabs + per-section stacks
   screens/                  → Dashboard, Fuel, Service, Tires, Inspection, Insurance,
