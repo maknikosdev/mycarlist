@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, Alert } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -58,40 +58,46 @@ export default function ReminderFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader
-          title={existing ? t('reminders.editTitle') : prefill ? t('reminders.renewTitle') : t('reminders.newTitle')}
-          right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
-        />
-
-        <TextField label={t('reminders.titleField')} value={title} onChangeText={setTitle} placeholder={t('reminders.titlePh')} />
-        <TextField label={t('common.date')} value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
-
-        <ChipSelector label={t('reminders.notifyType')} options={getReminderTypes(t)} value={reminderType} onChange={setReminderType} />
-        <Text style={[styles.hint, { color: colors.textMuted }]}>
-          {reminderType === 'check' ? t('reminders.hintCheck') : t('reminders.hintExpiry')}
-        </Text>
-
-        <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
-        {leadTimeKey === 'custom' ? (
-          <TextField
-            label={t('expiryShared.daysBefore')}
-            value={customDays}
-            onChangeText={setCustomDays}
-            keyboardType="number-pad"
-            placeholder={t('expiryShared.daysBeforePh')}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <ScreenHeader
+            title={existing ? t('reminders.editTitle') : prefill ? t('reminders.renewTitle') : t('reminders.newTitle')}
+            right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
           />
-        ) : null}
 
-        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
+          <TextField label={t('reminders.titleField')} value={title} onChangeText={setTitle} placeholder={t('reminders.titlePh')} />
+          <TextField label={t('common.date')} value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
 
-        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
-        {existing ? (
-          <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('reminders.deleteReminder')}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </ScrollView>
+          <ChipSelector label={t('reminders.notifyType')} options={getReminderTypes(t)} value={reminderType} onChange={setReminderType} />
+          <Text style={[styles.hint, { color: colors.textMuted }]}>
+            {reminderType === 'check' ? t('reminders.hintCheck') : t('reminders.hintExpiry')}
+          </Text>
+
+          <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
+          {leadTimeKey === 'custom' ? (
+            <TextField
+              label={t('expiryShared.daysBefore')}
+              value={customDays}
+              onChangeText={setCustomDays}
+              keyboardType="number-pad"
+              placeholder={t('expiryShared.daysBeforePh')}
+            />
+          ) : null}
+
+          <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
+
+          <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
+          {existing ? (
+            <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
+              <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('reminders.deleteReminder')}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

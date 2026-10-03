@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, Alert } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -39,28 +39,34 @@ export default function DocumentFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader
-          title={existing ? t('documents.editTitle') : t('documents.newTitle')}
-          subtitle={t('documents.manualEntry')}
-          right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
-        />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <ScreenHeader
+            title={existing ? t('documents.editTitle') : t('documents.newTitle')}
+            subtitle={t('documents.manualEntry')}
+            right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
+          />
 
-        <ChipSelector label={t('documents.category')} options={getDocTypes(t)} value={type} onChange={setType} />
-        <TextField label={t('documents.title_')} value={title} onChangeText={setTitle} placeholder={t('documents.titlePh')} />
-        <TextField label={t('documents.number')} value={number} onChangeText={setNumber} placeholder={t('documents.numberPh')} />
-        <TextField label={t('documents.issuer')} value={issuer} onChangeText={setIssuer} placeholder={t('documents.issuerPh')} />
-        <TextField label={t('expiryShared.issueDate')} value={issueDate} onChangeText={setIssueDate} placeholder="YYYY-MM-DD" />
-        <TextField label={t('expiryShared.expiryDate')} value={expiryDate} onChangeText={setExpiryDate} placeholder="YYYY-MM-DD" />
-        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
+          <ChipSelector label={t('documents.category')} options={getDocTypes(t)} value={type} onChange={setType} />
+          <TextField label={t('documents.title_')} value={title} onChangeText={setTitle} placeholder={t('documents.titlePh')} />
+          <TextField label={t('documents.number')} value={number} onChangeText={setNumber} placeholder={t('documents.numberPh')} />
+          <TextField label={t('documents.issuer')} value={issuer} onChangeText={setIssuer} placeholder={t('documents.issuerPh')} />
+          <TextField label={t('expiryShared.issueDate')} value={issueDate} onChangeText={setIssueDate} placeholder="YYYY-MM-DD" />
+          <TextField label={t('expiryShared.expiryDate')} value={expiryDate} onChangeText={setExpiryDate} placeholder="YYYY-MM-DD" />
+          <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
 
-        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
-        {existing ? (
-          <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('documents.deleteDocument')}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </ScrollView>
+          <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
+          {existing ? (
+            <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
+              <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('documents.deleteDocument')}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

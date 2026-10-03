@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, View, StyleSheet, Alert, TouchableOpacity, Text } from 'react-native';
+import { ScrollView, View, StyleSheet, Alert, TouchableOpacity, Text, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -74,48 +74,54 @@ export default function VehicleFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader
-          title={existing ? t('vehicle.editTitle') : t('vehicle.newTitle')}
-          right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
-        />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <ScreenHeader
+            title={existing ? t('vehicle.editTitle') : t('vehicle.newTitle')}
+            right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
+          />
 
-        {atLimit ? (
-          <Text style={{ color: colors.danger, marginBottom: 12 }}>
-            {t('vehicle.limitReached', { n: maxVehicles })}
-          </Text>
-        ) : null}
+          {atLimit ? (
+            <Text style={{ color: colors.danger, marginBottom: 12 }}>
+              {t('vehicle.limitReached', { n: maxVehicles })}
+            </Text>
+          ) : null}
 
-        <ChipSelector label={t('vehicle.type')} options={getVehicleTypes(t)} value={type} onChange={setType} />
-        <TextField label={t('vehicle.brand')} value={brand} onChangeText={setBrand} placeholder={isMoto ? t('vehicle.brandPhMoto') : t('vehicle.brandPhCar')} />
-        <TextField label={t('vehicle.model')} value={model} onChangeText={setModel} placeholder={isMoto ? t('vehicle.modelPhMoto') : t('vehicle.modelPhCar')} />
-        <View style={styles.row}>
-          <View style={{ flex: 1, marginRight: 8 }}>
-            <TextField label={t('vehicle.year')} value={year} onChangeText={setYear} placeholder="2020" keyboardType="number-pad" />
+          <ChipSelector label={t('vehicle.type')} options={getVehicleTypes(t)} value={type} onChange={setType} />
+          <TextField label={t('vehicle.brand')} value={brand} onChangeText={setBrand} placeholder={isMoto ? t('vehicle.brandPhMoto') : t('vehicle.brandPhCar')} />
+          <TextField label={t('vehicle.model')} value={model} onChangeText={setModel} placeholder={isMoto ? t('vehicle.modelPhMoto') : t('vehicle.modelPhCar')} />
+          <View style={styles.row}>
+            <View style={{ flex: 1, marginRight: 8 }}>
+              <TextField label={t('vehicle.year')} value={year} onChangeText={setYear} placeholder="2020" keyboardType="number-pad" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <TextField label={t('vehicle.cc')} value={cc} onChangeText={setCc} placeholder={isMoto ? t('vehicle.ccPhMoto') : t('vehicle.ccPhCar')} keyboardType="number-pad" />
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <TextField label={t('vehicle.cc')} value={cc} onChangeText={setCc} placeholder={isMoto ? t('vehicle.ccPhMoto') : t('vehicle.ccPhCar')} keyboardType="number-pad" />
-          </View>
-        </View>
-        <TextField label={t('vehicle.plate')} value={plate} onChangeText={setPlate} placeholder="ΑΒΓ-1234" />
-        <TextField label={t('vehicle.vin')} value={vin} onChangeText={setVin} placeholder={t('vehicle.vinPh')} />
-        <ChipSelector label={t('vehicle.fuel')} options={getFuelTypes(t)} value={fuelType} onChange={setFuelType} />
-        <TextField
-          label={t('vehicle.mileage')}
-          value={mileage}
-          onChangeText={setMileage}
-          placeholder={t('vehicle.mileagePh')}
-          keyboardType="number-pad"
-        />
+          <TextField label={t('vehicle.plate')} value={plate} onChangeText={setPlate} placeholder="ΑΒΓ-1234" />
+          <TextField label={t('vehicle.vin')} value={vin} onChangeText={setVin} placeholder={t('vehicle.vinPh')} />
+          <ChipSelector label={t('vehicle.fuel')} options={getFuelTypes(t)} value={fuelType} onChange={setFuelType} />
+          <TextField
+            label={t('vehicle.mileage')}
+            value={mileage}
+            onChangeText={setMileage}
+            placeholder={t('vehicle.mileagePh')}
+            keyboardType="number-pad"
+          />
 
-        <PrimaryButton title={existing ? t('common.saveChanges') : t('vehicle.addBtn')} icon="checkmark" onPress={save} disabled={atLimit} />
+          <PrimaryButton title={existing ? t('common.saveChanges') : t('vehicle.addBtn')} icon="checkmark" onPress={save} disabled={atLimit} />
 
-        {existing ? (
-          <TouchableOpacity onPress={confirmDelete} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('vehicle.deleteBtn')}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </ScrollView>
+          {existing ? (
+            <TouchableOpacity onPress={confirmDelete} style={styles.deleteBtn}>
+              <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('vehicle.deleteBtn')}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

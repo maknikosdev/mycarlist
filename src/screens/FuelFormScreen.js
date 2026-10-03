@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Alert, View, Text, TouchableOpacity } from 'react-native';
+import { ScrollView, StyleSheet, Alert, View, Text, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -70,70 +70,76 @@ export default function FuelFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <ScreenHeader title={existing ? t('fuel.editTitle') : t('fuel.newTitle')} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <ScreenHeader title={existing ? t('fuel.editTitle') : t('fuel.newTitle')} right={<IconButton icon="close" onPress={() => navigation.goBack()} />} />
 
-        <ChipSelector label={t('vehicle.fuel')} options={getFuelTypes(t)} value={fuelType} onChange={setFuelType} />
+          <ChipSelector label={t('vehicle.fuel')} options={getFuelTypes(t)} value={fuelType} onChange={setFuelType} />
 
-        {isPetrol && (
-          <>
-            <ChipSelector
-              label={t('fuel.quality')}
-              options={PETROL_QUALITIES.map((q) => ({ key: q, label: q }))}
-              value={quality}
-              onChange={(v) => { setQuality(v); setCustomQuality(''); }}
-            />
-            <TextField label={t('fuel.freeEntry')} value={customQuality} onChangeText={setCustomQuality} placeholder={t('fuel.freeEntryPhPetrol')} />
-          </>
-        )}
+          {isPetrol && (
+            <>
+              <ChipSelector
+                label={t('fuel.quality')}
+                options={PETROL_QUALITIES.map((q) => ({ key: q, label: q }))}
+                value={quality}
+                onChange={(v) => { setQuality(v); setCustomQuality(''); }}
+              />
+              <TextField label={t('fuel.freeEntry')} value={customQuality} onChangeText={setCustomQuality} placeholder={t('fuel.freeEntryPhPetrol')} />
+            </>
+          )}
 
-        {isDiesel && (
-          <>
-            <ChipSelector
-              label={t('fuel.qualityDiesel')}
-              options={dieselQualities.map((q) => ({ key: q, label: q }))}
-              value={quality}
-              onChange={(v) => { setQuality(v); setCustomQuality(''); }}
-            />
-            <TextField label={t('fuel.freeEntry')} value={customQuality} onChangeText={setCustomQuality} placeholder={t('fuel.freeEntryPhDiesel')} />
-          </>
-        )}
+          {isDiesel && (
+            <>
+              <ChipSelector
+                label={t('fuel.qualityDiesel')}
+                options={dieselQualities.map((q) => ({ key: q, label: q }))}
+                value={quality}
+                onChange={(v) => { setQuality(v); setCustomQuality(''); }}
+              />
+              <TextField label={t('fuel.freeEntry')} value={customQuality} onChangeText={setCustomQuality} placeholder={t('fuel.freeEntryPhDiesel')} />
+            </>
+          )}
 
-        <TextField label={t('common.date')} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-        <TextField label={t('vehicle.mileage')} value={mileage} onChangeText={setMileage} placeholder={t('fuel.mileagePh')} keyboardType="number-pad" />
-        <TextField label={t('fuel.station')} value={station} onChangeText={setStation} placeholder={t('fuel.stationPh')} />
+          <TextField label={t('common.date')} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+          <TextField label={t('vehicle.mileage')} value={mileage} onChangeText={setMileage} placeholder={t('fuel.mileagePh')} keyboardType="number-pad" />
+          <TextField label={t('fuel.station')} value={station} onChangeText={setStation} placeholder={t('fuel.stationPh')} />
 
-        {isElectric ? (
-          <View style={styles.row}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <TextField label={t('fuel.kwh')} value={kwh} onChangeText={setKwh} keyboardType="decimal-pad" placeholder="0" />
+          {isElectric ? (
+            <View style={styles.row}>
+              <View style={{ flex: 1, marginRight: 8 }}>
+                <TextField label={t('fuel.kwh')} value={kwh} onChangeText={setKwh} keyboardType="decimal-pad" placeholder="0" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextField label={t('fuel.pricePerKwh')} value={pricePerKwh} onChangeText={setPricePerKwh} keyboardType="decimal-pad" placeholder="0.00" />
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <TextField label={t('fuel.pricePerKwh')} value={pricePerKwh} onChangeText={setPricePerKwh} keyboardType="decimal-pad" placeholder="0.00" />
+          ) : (
+            <View style={styles.row}>
+              <View style={{ flex: 1, marginRight: 8 }}>
+                <TextField label={t('fuel.pricePerLiter')} value={pricePerLiter} onChangeText={setPricePerLiter} keyboardType="decimal-pad" placeholder="0.00" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextField label={t('fuel.totalLiters')} value={liters} onChangeText={setLiters} keyboardType="decimal-pad" placeholder="0.00" />
+              </View>
             </View>
-          </View>
-        ) : (
-          <View style={styles.row}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <TextField label={t('fuel.pricePerLiter')} value={pricePerLiter} onChangeText={setPricePerLiter} keyboardType="decimal-pad" placeholder="0.00" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <TextField label={t('fuel.totalLiters')} value={liters} onChangeText={setLiters} keyboardType="decimal-pad" placeholder="0.00" />
-            </View>
-          </View>
-        )}
+          )}
 
-        <TextField label={t('fuel.totalAmount')} value={totalCost} onChangeText={setTotalCost} keyboardType="decimal-pad" placeholder="0.00" />
+          <TextField label={t('fuel.totalAmount')} value={totalCost} onChangeText={setTotalCost} keyboardType="decimal-pad" placeholder="0.00" />
 
-        <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
+          <TextField label={t('common.notes')} value={notes} onChangeText={setNotes} multiline placeholder={t('common.notesPlaceholder')} />
 
-        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
-        {existing ? (
-          <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('fuel.deleteEntry')}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </ScrollView>
+          <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
+          {existing ? (
+            <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
+              <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('fuel.deleteEntry')}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

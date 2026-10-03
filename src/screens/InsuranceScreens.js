@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -129,39 +129,45 @@ export function InsuranceFormScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.formContainer}>
-        <ScreenHeader
-          title={existing ? t('insurance.editTitle') : renewSource ? t('insurance.renewTitle') : t('insurance.newTitle')}
-          right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
-        />
-        {renewSource ? (
-          <View style={[styles.renewHintBox, { backgroundColor: colors.surfaceVariant }]}>
-            <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t('expiryShared.renewHint')}</Text>
-          </View>
-        ) : null}
-        <TextField label={t('insurance.company')} value={company} onChangeText={setCompany} placeholder={t('insurance.companyPh')} />
-        <TextField label={t('insurance.contractNumber')} value={contract} onChangeText={setContract} placeholder={t('insurance.contractNumberPh')} />
-        <TextField label={t('insurance.start')} value={start} onChangeText={setStart} placeholder="YYYY-MM-DD" />
-        <TextField label={t('insurance.end')} value={end} onChangeText={setEnd} placeholder="YYYY-MM-DD" />
-        <TextField label={t('common.cost')} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView contentContainerStyle={styles.formContainer} keyboardShouldPersistTaps="handled">
+          <ScreenHeader
+            title={existing ? t('insurance.editTitle') : renewSource ? t('insurance.renewTitle') : t('insurance.newTitle')}
+            right={<IconButton icon="close" onPress={() => navigation.goBack()} />}
+          />
+          {renewSource ? (
+            <View style={[styles.renewHintBox, { backgroundColor: colors.surfaceVariant }]}>
+              <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t('expiryShared.renewHint')}</Text>
+            </View>
+          ) : null}
+          <TextField label={t('insurance.company')} value={company} onChangeText={setCompany} placeholder={t('insurance.companyPh')} />
+          <TextField label={t('insurance.contractNumber')} value={contract} onChangeText={setContract} placeholder={t('insurance.contractNumberPh')} />
+          <TextField label={t('insurance.start')} value={start} onChangeText={setStart} placeholder="YYYY-MM-DD" />
+          <TextField label={t('insurance.end')} value={end} onChangeText={setEnd} placeholder="YYYY-MM-DD" />
+          <TextField label={t('common.cost')} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="0.00" />
 
-        <ChipSelector label={t('expiryShared.notifyMode')} options={getNotifyModeOptions(t)} value={notifyMode} onChange={setNotifyMode} />
-        {notifyMode === 'custom' ? (
-          <>
-            <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
-            {leadTimeKey === 'custom' ? (
-              <TextField label={t('expiryShared.daysBefore')} value={customDays} onChangeText={setCustomDays} keyboardType="number-pad" placeholder={t('expiryShared.daysBeforePh')} />
-            ) : null}
-          </>
-        ) : null}
+          <ChipSelector label={t('expiryShared.notifyMode')} options={getNotifyModeOptions(t)} value={notifyMode} onChange={setNotifyMode} />
+          {notifyMode === 'custom' ? (
+            <>
+              <ChipSelector label={t('expiryShared.notifyBefore')} options={leadTimeOptions} value={leadTimeKey} onChange={setLeadTimeKey} />
+              {leadTimeKey === 'custom' ? (
+                <TextField label={t('expiryShared.daysBefore')} value={customDays} onChangeText={setCustomDays} keyboardType="number-pad" placeholder={t('expiryShared.daysBeforePh')} />
+              ) : null}
+            </>
+          ) : null}
 
-        <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
-        {existing ? (
-          <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
-            <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('insurance.deleteContract')}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </ScrollView>
+          <PrimaryButton title={existing ? t('common.save') : t('common.add')} icon="checkmark" onPress={save} />
+          {existing ? (
+            <TouchableOpacity onPress={remove} style={styles.deleteBtn}>
+              <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('insurance.deleteContract')}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
