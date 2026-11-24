@@ -2,7 +2,7 @@
   "expo": {
     "name": "MyCarList",
     "slug": "autovault",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -18,11 +18,10 @@
       "package": "com.maknikosdev.mycarlist",
       "permissions": [
         "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE"
       ],
-      "runtimeVersion": "1.0.0"
+      "runtimeVersion": "1.0.0",
+      "versionCode": 12
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -54,7 +53,8 @@
           "color": "#FF7A1A"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "./src/plugins/withLocalRelease"
     ],
     "extra": {
       "eas": {

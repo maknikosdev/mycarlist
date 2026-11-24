@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { markBackupDone } from './backupReminder';
 
 export const KEYS = {
   VEHICLES: '@autovault/vehicles',
@@ -13,6 +14,7 @@ export const KEYS = {
   DOCUMENTS: '@autovault/documents',
   UNITS: '@autovault/units',
   REMINDERS: '@autovault/reminders',
+  SERVICE_RULES: '@autovault/service_rules',
 };
 
 export async function loadJSON(key, fallback) {
@@ -43,9 +45,13 @@ export async function exportAllData() {
   for (const [name, key] of Object.entries(KEYS)) {
     all[name] = await loadJSON(key, null);
   }
+  // Σημειώνει ότι έγινε backup (για την υπενθύμιση backup στις Ρυθμίσεις)
+  markBackupDone().catch(() => {});
   return all;
 }
 
+// Συμβατότητα: παλιά backup (χωρίς SERVICE_RULES) εισάγονται κανονικά — το
+// κλειδί που λείπει απλά παραμένει όπως είναι.
 export async function importAllData(data) {
   for (const [name, key] of Object.entries(KEYS)) {
     if (data[name] !== undefined) {

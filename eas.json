@@ -21,7 +21,11 @@
     "production": {
       "autoIncrement": true,
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "app-bundle",
+        "buildArtifactPaths": [
+          "android/app/build/outputs/**/*.aab",
+          "android/app/build/outputs/mapping/**/mapping.txt"
+        ]
       },
       "channel": "production"
     }

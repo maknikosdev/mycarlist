@@ -2,22 +2,36 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { KEYS, loadJSON, saveJSON, uid } from '../utils/storage';
 import { defaultCarParts } from '../data/carParts';
 import { defaultMotoParts } from '../data/motoParts';
-import { rescheduleAllReminders, scheduleReminderNotification, cancelReminderNotification, rescheduleAllExpiryNotifications } from '../utils/notifications';
+import {
+  rescheduleAllReminders,
+  scheduleReminderNotification,
+  cancelReminderNotification,
+  rescheduleAllExpiryNotifications,
+  notifyServiceKm,
+} from '../utils/notifications';
+import { latestMileage, kmRuleStatus } from '../utils/calculations';
+import { scheduleBackupReminder } from '../utils/backupReminder';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const VehicleContext = createContext();
-const MAX_VEHICLES = 2;
+const MAX_VEHICLES = 10;
 
 function now() {
   return new Date().toISOString();
 }
 
 export function VehicleProvider({ children }) {
+  const { t } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const [ready, setReady] = useState(false);
 
   const [vehicles, setVehicles] = useState([]);
   const [activeVehicleId, setActiveVehicleIdState] = useState(null);
   const [fuelEntries, setFuelEntries] = useState([]);
   const [serviceEntries, setServiceEntries] = useState([]);
+  const [serviceRules, setServiceRules] = useState([]); // κανόνες service βάσει χλμ
   const [parts, setParts] = useState([]); // {id, vehicleId, name}
   const [tireEntries, setTireEntries] = useState([]);
   const [kteoEntries, setKteoEntries] = useState([]);
@@ -28,7 +42,7 @@ export function VehicleProvider({ children }) {
   const [units, setUnits] = useState('metric');
 
   const loadAll = useCallback(async () => {
-    const [v, active, f, s, p, t, k, em, ins, docs, u, rem] = await Promise.all([
+    const [v, active, f, s, p, t, k, em, ins, docs, u, rem, rules] = await Promise.all([
       loadJSON(KEYS.VEHICLES, []),
       loadJSON(KEYS.ACTIVE_VEHICLE, null),
       loadJSON(KEYS.FUEL, []),
@@ -41,6 +55,7 @@ export function VehicleProvider({ children }) {
       loadJSON(KEYS.DOCUMENTS, []),
       loadJSON(KEYS.UNITS, 'metric'),
       loadJSON(KEYS.REMINDERS, []),
+      loadJSON(KEYS.SERVICE_RULES, []),
     ]);
     // Συμβατότητα με παλιότερη έκδοση όπου parts ήταν {vehicleId: [names]} αντί για array εγγραφών.
     const partsArray = Array.isArray(p)
@@ -53,6 +68,7 @@ export function VehicleProvider({ children }) {
     setActiveVehicleIdState(active || v.find((x) => !x.deleted)?.id || null);
     setFuelEntries((f || []).filter((x) => !x.deleted));
     setServiceEntries((s || []).filter((x) => !x.deleted));
+    setServiceRules((Array.isArray(rules) ? rules : []).filter((x) => !x.deleted));
     setParts(partsArray.filter((x) => !x.deleted));
     setTireEntries((t || []).filter((x) => !x.deleted));
     setKteoEntries((k || []).filter((x) => !x.deleted));
@@ -72,6 +88,7 @@ export function VehicleProvider({ children }) {
   useEffect(() => { if (ready) saveJSON(KEYS.ACTIVE_VEHICLE, activeVehicleId); }, [activeVehicleId, ready]);
   useEffect(() => { if (ready) saveJSON(KEYS.FUEL, fuelEntries); }, [fuelEntries, ready]);
   useEffect(() => { if (ready) saveJSON(KEYS.SERVICE, serviceEntries); }, [serviceEntries, ready]);
+  useEffect(() => { if (ready) saveJSON(KEYS.SERVICE_RULES, serviceRules); }, [serviceRules, ready]);
   useEffect(() => { if (ready) saveJSON(KEYS.PARTS, parts); }, [parts, ready]);
   useEffect(() => { if (ready) saveJSON(KEYS.TIRES, tireEntries); }, [tireEntries, ready]);
   useEffect(() => { if (ready) saveJSON(KEYS.KTEO, kteoEntries); }, [kteoEntries, ready]);
@@ -101,6 +118,7 @@ export function VehicleProvider({ children }) {
 
   const fuelCrud = useMemo(() => makeCrud(setFuelEntries), []);
   const serviceCrud = useMemo(() => makeCrud(setServiceEntries), []);
+  const serviceRuleCrud = useMemo(() => makeCrud(setServiceRules), []);
   const tireCrud = useMemo(() => makeCrud(setTireEntries), []);
   const kteoCrud = useMemo(() => makeCrud(setKteoEntries), []);
   const emissionsCrud = useMemo(() => makeCrud(setEmissionsEntries), []);
@@ -130,6 +148,7 @@ export function VehicleProvider({ children }) {
     setVehicles((prev) => prev.filter((v) => v.id !== id));
     setFuelEntries((prev) => prev.filter((e) => e.vehicleId !== id));
     setServiceEntries((prev) => prev.filter((e) => e.vehicleId !== id));
+    setServiceRules((prev) => prev.filter((e) => e.vehicleId !== id));
     setTireEntries((prev) => prev.filter((e) => e.vehicleId !== id));
     setKteoEntries((prev) => prev.filter((e) => e.vehicleId !== id));
     setEmissionsEntries((prev) => prev.filter((e) => e.vehicleId !== id));
@@ -190,6 +209,7 @@ export function VehicleProvider({ children }) {
     if (ready && !remindersRescheduled.current) {
       remindersRescheduled.current = true;
       rescheduleAllReminders(reminders);
+      scheduleBackupReminder();
 
       const expiryEntities = [
         ...kteoEntries.map((e) => ({ id: e.id, expiryDate: e.expiry, kindLabel: 'ΚΤΕΟ', notifyMode: e.notifyMode || 'auto', notifyLeadDays: e.notifyLeadDays, deleted: e.deleted })),
@@ -200,6 +220,64 @@ export function VehicleProvider({ children }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
+
+  // ---- Service βάσει χλμ ----
+  // Τρέχοντα χλμ ενός οχήματος = μεγαλύτερη καταγεγραμμένη τιμή (όχημα, καύσιμα, service).
+  const mileageOf = useCallback(
+    (vehicle) =>
+      latestMileage(
+        vehicle,
+        fuelEntries.filter((e) => e.vehicleId === vehicle.id),
+        serviceEntries.filter((e) => e.vehicleId === vehicle.id)
+      ),
+    [fuelEntries, serviceEntries]
+  );
+
+  // Σημαίνει «έγινε»: ο μετρητής του κανόνα ξεκινά ξανά από τα τρέχοντα χλμ (ή από km που δίνει ο χρήστης).
+  const completeServiceRule = useCallback(
+    (id, km) => {
+      const rule = serviceRules.find((r) => r.id === id);
+      if (!rule) return;
+      const vehicle = vehicles.find((v) => v.id === rule.vehicleId);
+      const current = vehicle ? mileageOf(vehicle) : null;
+      const doneKm = km !== undefined && km !== null ? Number(km) : current;
+      if (doneKm === null || doneKm === undefined || isNaN(doneKm)) return;
+      serviceRuleCrud.update(id, {
+        lastKm: doneKm,
+        lastDate: new Date().toISOString().slice(0, 10),
+        notifiedState: 'ok',
+      });
+    },
+    [serviceRules, vehicles, mileageOf, serviceRuleCrud]
+  );
+
+  // Έλεγχος κανόνων κάθε φορά που αλλάζουν χιλιόμετρα ή κανόνες. Στέλνει
+  // ειδοποίηση μία φορά ανά αλλαγή κατάστασης (ok → soon → overdue).
+  useEffect(() => {
+    if (!ready || serviceRules.length === 0) return;
+    serviceRules.forEach((rule) => {
+      const vehicle = vehicles.find((v) => v.id === rule.vehicleId);
+      if (!vehicle) return;
+      const info = kmRuleStatus(rule, mileageOf(vehicle));
+      if (info.status === 'unknown') return;
+      const state = info.status; // ok | soon | overdue
+      if (state === (rule.notifiedState || 'ok')) return;
+      if (state !== 'ok') {
+        const vehicleName = [vehicle.brand, vehicle.model].filter(Boolean).join(' ') || vehicle.plate || '';
+        const translate = tRef.current;
+        const km = Math.abs(Math.round(info.remainingKm)).toLocaleString('el-GR');
+        notifyServiceKm(
+          `${rule.id}-km-${state}`,
+          state === 'overdue' ? translate('serviceRules.notifyOverdueTitle') : translate('serviceRules.notifySoonTitle'),
+          state === 'overdue'
+            ? translate('serviceRules.notifyOverdueBody', { name: rule.name, vehicle: vehicleName, km })
+            : translate('serviceRules.notifySoonBody', { name: rule.name, vehicle: vehicleName, km })
+        );
+      }
+      serviceRuleCrud.update(rule.id, { notifiedState: state });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, serviceRules, fuelEntries, serviceEntries, vehicles]);
 
   const activeVehicle = useMemo(
     () => vehicles.find((v) => v.id === activeVehicleId) || null,
@@ -231,6 +309,7 @@ export function VehicleProvider({ children }) {
 
     fuelEntries, fuelCrud,
     serviceEntries, serviceCrud,
+    serviceRules, serviceRuleCrud, completeServiceRule, mileageOf,
     tireEntries, tireCrud,
     kteoEntries, kteoCrud,
     emissionsEntries, emissionsCrud,

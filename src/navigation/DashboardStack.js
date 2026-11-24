@@ -12,6 +12,7 @@ import RemindersScreen from '../screens/RemindersScreen';
 import ReminderFormScreen from '../screens/ReminderFormScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import HelpScreen from '../screens/HelpScreen';
+import CompareScreen from '../screens/CompareScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -33,6 +34,7 @@ export default function DashboardStack() {
       <Stack.Screen name="ReminderForm" component={ReminderFormScreen} options={{ presentation: 'modal' }} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ presentation: 'modal' }} />
       <Stack.Screen name="Help" component={HelpScreen} options={{ presentation: 'modal' }} />
+      <Stack.Screen name="Compare" component={CompareScreen} />
     </Stack.Navigator>
   );
 }

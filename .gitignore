@@ -11,7 +11,12 @@ npm-debug.*
 web-build/
 .DS_Store
 *.log
-credentials.json 
-credentials/ 
-credentials.json 
-credentials/ 
+
+# Κλειδί υπογραφής — ΠΟΤΕ στο GitHub
+credentials.json
+credentials/
+upload_certificate.pem
+
+# Τοπικά backups των αλλαγών στο android
+android/*.bak
+android/app/*.bak

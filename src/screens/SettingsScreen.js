@@ -11,6 +11,7 @@ import { useVehicles } from '../context/VehicleContext';
 import { ScreenHeader, ListItem } from '../components/UI';
 import { ChipSelector } from '../components/FormField';
 import Card from '../components/Card';
+import BackupReminderCard from '../components/BackupReminderCard';
 import { getUnitSystems } from '../data/constants';
 import { exportAllData, importAllData, resetAllData } from '../utils/storage';
 import { exportVehiclePdf } from '../utils/pdfReport';
@@ -168,6 +169,8 @@ export default function SettingsScreen({ navigation }) {
           <ListItem icon="trash-outline" iconColor={colors.danger} title={t('settings.reset')} onPress={resetData} />
         </Card>
 
+        <BackupReminderCard />
+
         <Card>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.notificationsSection')}</Text>
           <ListItem icon="alarm-outline" title={t('settings.myReminders')} subtitle={t('settings.myRemindersSubtitle')} onPress={() => navigation.navigate('DashboardTab', { screen: 'Reminders' })} />
@@ -185,7 +188,7 @@ export default function SettingsScreen({ navigation }) {
 
         <Card>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('settings.infoSection')}</Text>
-          <ListItem icon="information-circle-outline" title={t('settings.appVersion')} subtitle="MyCarList 1.0.0" />
+          <ListItem icon="information-circle-outline" title={t('settings.appVersion')} subtitle="MyCarList 1.2.0" />
           <ListItem
             icon="shield-outline"
             title={t('settings.privacyPolicy')}

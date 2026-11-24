@@ -1,0 +1,6 @@
+node_modules/
+android/
+android_local/
+credentials/
+credentials.json
+upload_certificate.pem

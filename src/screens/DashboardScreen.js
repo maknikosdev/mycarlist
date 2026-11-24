@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
@@ -15,6 +15,7 @@ import {
   sortByDateDesc,
   expiryStatus,
   daysUntil,
+  kmRuleStatus,
 } from '../utils/calculations';
 
 export default function DashboardScreen({ navigation }) {
@@ -30,6 +31,8 @@ export default function DashboardScreen({ navigation }) {
     kteoEntries,
     emissionsEntries,
     insuranceEntries,
+    serviceRules,
+    vehicles,
   } = useVehicles();
 
   const vFuel = useMemo(() => sortByDateDesc(byVehicle(fuelEntries)), [fuelEntries, activeVehicle]);
@@ -47,8 +50,31 @@ export default function DashboardScreen({ navigation }) {
   const nextEmissions = vEmissions[0];
   const nextInsurance = vInsurance[0];
 
+  // Service βάσει χλμ: οι 3 πιο επείγοντες κανόνες του ενεργού οχήματος
+  const kmRules = useMemo(() => {
+    if (!activeVehicle) return [];
+    const order = { overdue: 0, soon: 1, ok: 2 };
+    return serviceRules
+      .filter((r) => r.vehicleId === activeVehicle.id)
+      .map((rule) => ({ rule, info: kmRuleStatus(rule, currentMileage) }))
+      .filter((x) => x.info.status !== 'unknown')
+      .sort((a, b) => order[a.info.status] - order[b.info.status] || a.info.remainingKm - b.info.remainingKm)
+      .slice(0, 3);
+  }, [serviceRules, activeVehicle, currentMileage]);
+
   const kmSinceService = kmSinceLast(currentMileage, lastService?.mileage);
   const kmSinceTire = kmSinceLast(currentMileage, lastTire?.mileage);
+
+  // Όταν ο χρήστης πατάει "Προσθήκη οχήματος", ρωτάμε πρώτα αν είναι
+  // αυτοκίνητο ή μηχανή, και ανοίγουμε τη φόρμα ήδη προεπιλεγμένη σε αυτόν
+  // τον τύπο (ο χρήστης μπορεί πάντα να τον αλλάξει μέσα στη φόρμα).
+  const promptAddVehicle = () => {
+    Alert.alert(t('vehicle.chooseTypeTitle'), t('vehicle.chooseTypeMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('vehicleTypes.moto'), onPress: () => navigation.navigate('VehicleForm', { initialType: 'moto' }) },
+      { text: t('vehicleTypes.car'), onPress: () => navigation.navigate('VehicleForm', { initialType: 'car' }) },
+    ]);
+  };
 
   const monthCost = useMemo(() => {
     const now = new Date();
@@ -84,7 +110,7 @@ export default function DashboardScreen({ navigation }) {
           <PrimaryButton
             title={t('dashboard.addVehicle')}
             icon="add-circle-outline"
-            onPress={() => navigation.navigate('VehicleForm')}
+            onPress={promptAddVehicle}
           />
         </View>
       </SafeAreaView>
@@ -101,7 +127,7 @@ export default function DashboardScreen({ navigation }) {
           <IconButton icon="notifications-outline" onPress={() => navigation.navigate('Notifications')} />
         </View>
 
-        <VehicleSwitcher onAddPress={() => navigation.navigate('VehicleForm')} />
+        <VehicleSwitcher onAddPress={promptAddVehicle} />
 
         <Card>
           <TouchableOpacity
@@ -188,16 +214,47 @@ export default function DashboardScreen({ navigation }) {
           ) : null}
         </Card>
 
+        {kmRules.length > 0 ? (
+          <Card>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('serviceRules.dashboardTitle')}</Text>
+            {kmRules.map(({ rule, info }) => (
+              <StatRow
+                key={rule.id}
+                icon="repeat-outline"
+                label={rule.name}
+                value={
+                  info.status === 'overdue'
+                    ? t('serviceRules.overdueBy', { km: Math.abs(Math.round(info.remainingKm)).toLocaleString(dateLocale) })
+                    : t('serviceRules.remaining', { km: Math.round(info.remainingKm).toLocaleString(dateLocale) })
+                }
+                status={info.status === 'overdue' ? 'expired' : info.status}
+                onPress={() => navigation.navigate('ServiceTab', { screen: 'ServiceRules' })}
+              />
+            ))}
+          </Card>
+        ) : null}
+
+        {vehicles.length >= 2 ? (
+          <Card>
+            <StatRow
+              icon="git-compare-outline"
+              label={t('compare.title')}
+              value={t('compare.openHint')}
+              onPress={() => navigation.navigate('Compare')}
+            />
+          </Card>
+        ) : null}
+
         <View style={styles.quickGrid}>
           <QuickAction
             icon="water-outline"
             label={t('dashboard.quickRefuel')}
-            onPress={() => navigation.navigate('FuelTab', { screen: 'FuelForm' })}
+            onPress={() => navigation.navigate('FuelTab', { screen: 'FuelList' })}
           />
           <QuickAction
             icon="build-outline"
             label={t('dashboard.quickService')}
-            onPress={() => navigation.navigate('ServiceTab', { screen: 'ServiceForm' })}
+            onPress={() => navigation.navigate('ServiceTab', { screen: 'ServiceList' })}
           />
           <QuickAction
             icon={isMoto ? 'radio-button-on-outline' : 'ellipse-outline'}

@@ -145,3 +145,74 @@ export function groupSumByYear(entries, valueField, dateField = 'date') {
   });
   return map;
 }
+
+// ---------------------------------------------------------------------------
+// Αναζήτηση & φίλτρα (λίστες Καυσίμων / Service)
+// ---------------------------------------------------------------------------
+
+// Κανονικοποίηση κειμένου: πεζά, χωρίς τόνους (Greek + Latin), τελικό ς → σ,
+// ώστε η αναζήτηση "σελ" να βρίσκει "Σέλ" και "shell" να βρίσκει "Shell".
+export function normalizeText(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/ς/g, 'σ');
+}
+
+// true όταν ΟΛΕΣ οι λέξεις της αναζήτησης υπάρχουν σε κάποιο από τα πεδία
+// (ή στα extra κείμενα, π.χ. μορφοποιημένη ημερομηνία / ονόματα ανταλλακτικών).
+export function matchesQuery(entry, query, fields = [], extra = []) {
+  const q = normalizeText(query).trim();
+  if (!q) return true;
+  const haystack = normalizeText(
+    [...fields.map((f) => entry[f]), ...extra].filter((x) => x !== null && x !== undefined).join(' ')
+  );
+  return q.split(/\s+/).every((word) => haystack.includes(word));
+}
+
+// periodKey: 'all' | 'month' (τρέχων μήνας) | '3m' (τελευταίοι 3 μήνες) | 'year' (τρέχον έτος)
+export function inPeriod(dateStr, periodKey) {
+  if (!periodKey || periodKey === 'all') return true;
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return false;
+  const now = new Date();
+  if (periodKey === 'month') {
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  }
+  if (periodKey === 'year') {
+    return d.getFullYear() === now.getFullYear();
+  }
+  if (periodKey === '3m') {
+    const from = new Date(now);
+    from.setMonth(from.getMonth() - 3);
+    from.setHours(0, 0, 0, 0);
+    return d >= from && d <= now;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Service βάσει χιλιομέτρων (επαναλαμβανόμενοι κανόνες, ανεξάρτητοι από ημερομηνία)
+//
+// rule: { id, vehicleId, name, intervalKm, lastKm, lastDate, warnKm, notifiedState }
+// Επιστρέφει { status, remainingKm, dueKm, progress }
+//   status: 'unknown' (δεν υπάρχουν αρκετά δεδομένα) | 'ok' | 'soon' | 'overdue'
+// ---------------------------------------------------------------------------
+export function kmRuleStatus(rule, currentMileage) {
+  const interval = Number(rule?.intervalKm);
+  const last = rule?.lastKm === null || rule?.lastKm === undefined ? null : Number(rule.lastKm);
+  if (!interval || interval <= 0 || last === null || isNaN(last) || currentMileage === null || currentMileage === undefined) {
+    return { status: 'unknown', remainingKm: null, dueKm: last !== null && interval ? last + interval : null, progress: 0 };
+  }
+  const dueKm = last + interval;
+  const remainingKm = dueKm - currentMileage;
+  const warn = rule.warnKm === null || rule.warnKm === undefined || rule.warnKm === '' ? 1000 : Number(rule.warnKm);
+  let status = 'ok';
+  if (remainingKm < 0) status = 'overdue';
+  else if (remainingKm <= warn) status = 'soon';
+  const progress = Math.max(0, Math.min(1, (currentMileage - last) / interval));
+  return { status, remainingKm, dueKm, progress };
+}

@@ -213,3 +213,33 @@ export async function rescheduleAllExpiryNotifications(entities) {
     if (!e.deleted) await scheduleExpiryNotifications(e);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Ειδοποίηση για service βάσει χιλιομέτρων.
+// Σε αντίθεση με τις ημερομηνίες, τα χιλιόμετρα δεν μπορούν να προγραμματιστούν
+// εκ των προτέρων — η ειδοποίηση στέλνεται μόλις η εφαρμογή «δει» ότι ο κανόνας
+// πλησίασε/ξεπέρασε το όριο (π.χ. μετά από νέο ανεφοδιασμό ή service με
+// χιλιόμετρα). Στέλνεται μία φορά ανά αλλαγή κατάστασης (soon → overdue).
+// ---------------------------------------------------------------------------
+export async function notifyServiceKm(identifier, title, body) {
+  const granted = await ensureNotificationPermission();
+  if (!granted) return;
+  try {
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: { title, body, channelId: 'reminders' },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 3,
+        repeats: false,
+      },
+    });
+  } catch (e) {
+    // αν αποτύχει, η κατάσταση παραμένει ορατή μέσα στην εφαρμογή
+  }
+}
+
+// Γενική μίας-χρήσης ειδοποίηση σε συγκεκριμένη ημερομηνία/ώρα (π.χ. υπενθύμιση backup).
+export async function scheduleOneShot(identifier, date, content) {
+  await scheduleAt(identifier, date, content);
+}

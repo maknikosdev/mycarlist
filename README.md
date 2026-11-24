@@ -45,6 +45,14 @@
   ΚΤΕΟ, κάρτα καυσαερίων, ασφάλεια, έγγραφα) σε ένα καθαρό PDF, έτοιμο να το δείξω σε μηχανικό
   ή σε πιθανό αγοραστή — δημιουργείται τοπικά στη συσκευή και ανοίγει απευθείας το native share
   sheet για αποστολή/αποθήκευση
+- 🔎 **Αναζήτηση & φίλτρα** — στα Καύσιμα και στο Service: αναζήτηση κειμένου (πρατήριο, συνεργείο,
+  ανταλλακτικό, σημείωση, ημερομηνία), φίλτρα περιόδου και είδους, με σύνολο κόστους των αποτελεσμάτων
+- 🔧 **Service ανά χιλιόμετρα** — επαναλαμβανόμενοι κανόνες (π.χ. λάδι κάθε 10.000 km) με μπάρα
+  προόδου, ένδειξη στο Dashboard και ειδοποίηση όταν πλησιάζει ή ξεπεραστεί το όριο
+- 💾 **Υπενθύμιση backup** — προαιρετική ειδοποίηση (κάθε μήνα ή κάθε 3 μήνες) να κρατήσω αντίγραφο
+  ασφαλείας, με ένδειξη της τελευταίας φοράς που έκανα backup
+- ⚖️ **Σύγκριση οχημάτων** — δύο οχήματα δίπλα-δίπλα (συνολικό κόστος, καύσιμα, service, κόστος ανά km,
+  κατανάλωση, χιλιόμετρα) για όλη την περίοδο, τον τελευταίο χρόνο ή τους τελευταίους 3 μήνες
 - 🌗 **Light & Dark mode**
 - 🎨 **Custom splash screen** — το λογότυπο εμφανίζεται πλήρες και ευκρινές (όχι κομμένο μέσα σε
   κύκλο, όπως επιβάλλει προεπιλεγμένα το Android 12+), και μένει στην οθόνη τουλάχιστον 1
@@ -96,14 +104,19 @@ eas build -p android --profile preview
 eas build -p android --profile production
 ```
 
-Εναλλακτικά, τοπικό build μέσω Android Studio / Gradle:
+Εναλλακτικά, τοπικό build μέσω Android Studio / Gradle. Το plugin `src/plugins/withLocalRelease.js`
+(δηλωμένο στο `app.json`) εφαρμόζει αυτόματα σε κάθε prebuild: υπογραφή release από το
+`credentials.json` (κλειδί του EAS), περισσότερη μνήμη για το Gradle, R8/mapping.txt και το
+`uses-feature` portrait ως προαιρετικό. Το `credentials.json` και ο φάκελος `credentials/` δεν
+ανεβαίνουν ποτέ στο GitHub.
 
 ```bash
+npm install
 npx expo prebuild -p android --clean
-cd android
-gradlew.bat assembleRelease   # APK
-gradlew.bat bundleRelease     # AAB
+src\plugins\build-aab.bat   # AAB + έλεγχος SHA1 υπογραφής
 ```
+
+Σημείωση: για `eas build` μετονόμασε πρώτα τον φάκελο `android` (π.χ. `ren android android_local`).
 
 ### Δομή του project
 
@@ -115,11 +128,12 @@ src/
   theme/                    → Light/Dark mode
   context/VehicleContext.js → Κεντρικό state όλης της εφαρμογής (AsyncStorage)
   data/                     → Λίστες ανταλλακτικών (αυτοκίνητο/μηχανή), σταθερές
-  utils/                    → Υπολογισμοί (καταναλώσεις, κόστη), storage, notifications, εξαγωγή PDF
+  utils/                    → Υπολογισμοί (καταναλώσεις, κόστη, κανόνες χλμ, σύγκριση), storage, notifications, υπενθύμιση backup, εξαγωγή PDF
+  plugins/                  → Expo config plugin για τοπικό build (υπογραφή, μνήμη Gradle) + build-aab.bat
   components/               → Κοινά UI στοιχεία
   navigation/               → Bottom tabs + stacks ανά ενότητα
   screens/                  → Dashboard, Fuel, Service, Tires, ΚΤΕΟ, Insurance, Documents,
-                               Reminders, Statistics, Settings, Notifications, Help
+                               Reminders, Statistics, Compare, Settings, Notifications, Help
 ```
 
 ### Άδεια
@@ -168,6 +182,14 @@ seeing my data but me.
 - 📄 **PDF report export** — a full vehicle history (fuel, service, tires, inspection, emissions
   certificate, insurance, documents) as one clean PDF, ready to show a mechanic or a potential
   buyer — generated locally on the device, opening the native share sheet to send or save it
+- 🔎 **Search & filters** — in Fuel and Service: text search (station, garage, part, note, date),
+  period and type filters, with the total cost of the results
+- 🔧 **Service by mileage** — recurring rules (e.g. oil every 10,000 km) with a progress bar, a
+  Dashboard indicator and a notification when a limit is approaching or exceeded
+- 💾 **Backup reminder** — an optional notification (monthly or every 3 months) to save a backup,
+  showing when I last made one
+- ⚖️ **Vehicle comparison** — two vehicles side by side (total cost, fuel, service, cost per km,
+  consumption, mileage) for all time, this year or the last 3 months
 - 🌗 **Light & dark mode**
 - 🎨 **Custom splash screen** — the logo shows full-size and uncropped (not squeezed into the
   circle Android 12+ forces by default on the native splash), staying on screen for at least 1
@@ -219,14 +241,18 @@ eas build -p android --profile preview
 eas build -p android --profile production
 ```
 
-Alternatively, build locally via Android Studio / Gradle:
+Alternatively, build locally via Android Studio / Gradle. The `src/plugins/withLocalRelease.js`
+plugin (declared in `app.json`) automatically applies on every prebuild: release signing from
+`credentials.json` (the EAS key), more Gradle memory, R8/mapping.txt and the portrait
+`uses-feature` as optional. `credentials.json` and the `credentials/` folder are never pushed to GitHub.
 
 ```bash
+npm install
 npx expo prebuild -p android --clean
-cd android
-gradlew.bat assembleRelease   # APK
-gradlew.bat bundleRelease     # AAB
+src\plugins\build-aab.bat   # AAB + signature SHA1 check
 ```
+
+Note: before running `eas build`, rename the `android` folder (e.g. `ren android android_local`).
 
 ### Project structure
 
@@ -238,11 +264,12 @@ src/
   theme/                    → Light/dark mode
   context/VehicleContext.js → Central app state (AsyncStorage)
   data/                     → Parts lists (car/motorcycle), constants
-  utils/                    → Calculations (consumption, costs), storage, notifications, PDF export
+  utils/                    → Calculations (consumption, costs, mileage rules, comparison), storage, notifications, backup reminder, PDF export
+  plugins/                  → Expo config plugin for local builds (signing, Gradle memory) + build-aab.bat
   components/               → Shared UI building blocks
   navigation/               → Bottom tabs + per-section stacks
   screens/                  → Dashboard, Fuel, Service, Tires, Inspection, Insurance,
-                               Documents, Reminders, Statistics, Settings, Notifications, Help
+                               Documents, Reminders, Statistics, Compare, Settings, Notifications, Help
 ```
 
 ### License
